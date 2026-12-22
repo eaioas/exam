@@ -91,7 +91,7 @@ ol{margin:0;padding-left:24px;display:grid;gap:10px}ol li::marker{color:var(--he
 body.school .nav{display:none}
 .page>.dots.dots.dots{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top));right:12px;display:grid;place-items:center;width:46px;height:46px;border:0;border-radius:12px;background:none;color:var(--hema)}
 .dots:hover{background:var(--soft)}.dots svg{fill:currentColor;stroke:none;width:26px;height:26px}
-.fab{position:fixed;z-index:9;left:24px;bottom:24px;display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--hema);color:var(--on-hema);font-weight:600;box-shadow:0 0 0 3px var(--bg),0 8px 22px rgba(20,14,40,.28)}
+.fab{position:fixed;z-index:9;left:0;right:0;bottom:24px;width:max-content;margin:0 auto;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;border-radius:16px;background:var(--hema);color:var(--on-hema);font-weight:600;box-shadow:0 0 0 3px var(--bg),0 8px 22px rgba(20,14,40,.28)}
 .fab:hover{filter:brightness(1.08)}.fab:active{transform:scale(.985)}
 body.hasfab main{padding-bottom:104px}
 .sheet{width:min(94vw,480px);max-width:none}
@@ -209,7 +209,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
  .nav button[aria-current=page]{background:none}
  main{padding-top:max(10px,env(safe-area-inset-top))}
  body:not(.test) .foot{bottom:calc(62px + env(safe-area-inset-bottom))}
- .fab{left:0;right:0;margin:0 auto;width:max-content;bottom:calc(74px + env(safe-area-inset-bottom))}
+ .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
  .sheet{margin:auto auto max(12px,env(safe-area-inset-bottom))}
  body.school{padding-bottom:0}
 }
@@ -322,7 +322,7 @@ const focusTitle=()=>$('h1',app)?.focus({preventScroll:true});
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]')||e.target.closest('input,select,textarea,summary'))return;
  if(e.key===' '&&e.target.closest('button'))return;const f=keys[e.key];if(f){e.preventDefault();f()}});
 
-/* кнопка «Проверить себя»: на компьютере внизу слева, на телефоне внизу по центру. Стоит вне страницы, поэтому не двигается вместе с ней */
+/* кнопка «Проверить себя»: внизу по центру, на телефоне над меню. Стоит вне страницы, поэтому не двигается вместе с ней */
 function fab(f){$('.fab')?.remove();document.body.classList.toggle('hasfab',!!f);if(!f)return;const b=el('button',{className:'fab',onclick:f});b.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16.2 9.6"/></svg>';b.append('Проверить себя');document.body.append(b)}
 /* выбор, что проверить: строки [название, пояснение, куда] */
 function chooser(rows){const d=el('dialog',{className:'sheet','aria-label':'Что проверить'}),L=el('div',{className:'rows'},rows.map(([t,m,to])=>rowBtn(t,m,'',()=>{d.close();go(to)})));
