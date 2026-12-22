@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Патофизиология: подготовка к экзамену.">
 <meta property="og:title" content="Львиная школа — Патофизиология"><meta property="og:description" content="Патофизиология: подготовка к экзамену.">
+<script>/* выключенная анимация — до первого показа страницы */try{var a=localStorage.getItem('lion_anim');if(a?a==='0':matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='still'}catch(e){}</script>
 <style>
 /* цвета взяты из окраски препаратов: гематоксилин (сине-фиолетовый) и эозин (розовый) */
 :root{color-scheme:light dark;--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");--bg:#f7f5f9;--surface:#fff;--soft:#ebe7f1;--ink:#1d1830;--muted:#5e586e;--line:#dcd6e5;--edge:#b9b0c8;--hema:#4b3d91;--on-hema:#fff;--hema-soft:#e9e5f7;--eosin:#f7dfe8;--glass:#e6e1ec;--ok:#14713a;--ok-bg:#e4f4ea;--bad:#b3340c;--bad-bg:#fceee7;--warn:#7a5200;--warn-bg:#fbf1d9}
@@ -31,7 +32,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .nav button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0 14px;border-radius:9px;font-size:15px;color:var(--muted)}
 .nav button:hover{background:var(--soft);color:var(--ink)}
 .nav button[aria-current=page]{color:var(--hema);background:var(--hema-soft);font-weight:600}
-main{max-width:932px;margin:0 auto;padding:8px 16px max(24px,env(safe-area-inset-bottom))}
+main{max-width:932px;margin:0 auto;padding:8px 16px max(24px,env(safe-area-inset-bottom));overflow-x:clip} /* лев заходит за край: без clip телефон уменьшает всю страницу */
 
 .btn{min-height:46px;padding:9px 18px;border-radius:12px;border:1px solid var(--edge);background:var(--surface);font-size:16px;line-height:1.25}
 .btn:hover{border-color:var(--hema)}
@@ -51,7 +52,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:2
 .note{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:15px}
 
 /* главная */
-body.wide main,body.wide .nav{max-width:1360px}
+body.wide main{max-width:1360px}
 .page{display:grid;gap:16px;align-content:start}
 .page>h1,.list>h1{font-size:clamp(26px,4.4vw,32px);line-height:1.12;letter-spacing:-.025em}
 .page section{display:grid;gap:10px}
@@ -221,23 +222,35 @@ dialog .in{padding:20px;display:grid;gap:14px}
  .test #view{height:37vh;height:37dvh}
  .seg button{padding:0 10px}
 }
+/* движение. Страница меняется целиком: старая гаснет, новая проявляется с небольшим сдвигом. Меню и «Проверить себя» стоят на месте.
+   .still — анимация выключена в «Настройках» (или в телефоне просят меньше движения) */
+html{--dx:-28px;--move:cubic-bezier(.25,.6,.2,1);scrollbar-gutter:stable}
 @view-transition{navigation:auto}
-@media(prefers-reduced-motion:no-preference){
- #stage.ease{transition:transform .28s ease-out}
- @keyframes rise{from{opacity:0;transform:translateY(6px)}}@keyframes fade{from{opacity:0}}@keyframes grow{from{transform:scaleX(0)}}
- .page>*:not(.foot),.list>*,.head,.side>*:not(.foot){animation:rise .24s cubic-bezier(.2,.7,.3,1) backwards}
- .ans,.side .col>*,.grade,.res{animation:fade .24s ease-out backwards}
- .hero .lion{animation:none}
- button,.subject,.opt,.mark,.box,.mk input,.item{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,transform .15s ease-out}
- .btn:active,.opt:not(:disabled):active,.item:active,.subject:active,.mark:active,.grade button:active{transform:scale(.985)}
- #stage img{transition:opacity .22s ease-out}#stage.wait img{opacity:0}
- #stage path,.pin{animation:fade .22s ease-out}
- progress::-webkit-progress-value{transition:inline-size .35s ease-out}
- dialog[open]{animation:fade .18s ease-out}
-}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@keyframes out{to{opacity:0;transform:translateX(calc(var(--dx)*-1))}}@keyframes in{from{opacity:0;transform:translateX(var(--dx))}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes fade{from{opacity:0}}@keyframes gone{to{opacity:0}}@keyframes sheet{from{opacity:0;transform:translateY(24px)}}
+::view-transition{background:var(--bg);pointer-events:none}
+::view-transition-old(root){animation:out .27s var(--move) both;mix-blend-mode:normal}
+::view-transition-new(root){animation:in .38s var(--move) .07s both;mix-blend-mode:normal}
+.fab{view-transition-name:fab}
+::view-transition-group(nav),::view-transition-group(fab),::view-transition-new(nav),::view-transition-new(fab){animation:none}
+::view-transition-old(nav),::view-transition-old(fab){display:none}
+::view-transition-old(nav):only-child,::view-transition-old(fab):only-child{display:block;animation:gone .27s ease-out both}
+::view-transition-new(nav):only-child,::view-transition-new(fab):only-child{animation:fade .38s ease-out .07s both}
+#app.in{animation:in .4s var(--move) backwards}
+.soft{animation:fade .45s ease-out backwards}.part.soft{animation-name:rise;animation-timing-function:var(--move)}
+#stage.ease{transition:transform .45s var(--move)}
+#stage img{transition:opacity .35s ease-out}#stage.wait img{opacity:0}
+#stage path,.pin{animation:fade .35s ease-out}
+progress::-webkit-progress-value{transition:inline-size .5s ease-out}
+dialog[open]{animation:fade .35s ease-out}dialog.sheet[open]{animation:sheet .45s var(--move)}dialog::backdrop{animation:fade .35s ease-out}
+button,.subject,.opt,.mark,.box,.mk input,.item{transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out,transform .15s ease-out}
+.btn:active,.opt:not(:disabled):active,.item:active,.subject:active,.mark:active,.grade button:active{transform:scale(.985)}
+.still *,.still *::before,.still *::backdrop{animation:none!important;transition:none!important}
+.still::view-transition-group(*),.still::view-transition-old(*),.still::view-transition-new(*){animation:none!important}
+.still::view-transition-old(*){display:none}
 
 /* ---------- страницы патфиза и фармы ---------- */
+html{--dx:28px}
 .today.one{grid-template-columns:minmax(0,1fr);min-height:0}
 .ctl{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ctl .seg{flex-wrap:nowrap}.ctl select{width:auto;min-width:0;padding:0 10px}
@@ -338,6 +351,25 @@ function planCard(P){const d=P.left,t=daysLeft(d);
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dateInput=v=>el('input',{type:'date',min:iso(Date.now()),value:v||''});
 
+/* ---------- движение ---------- */
+/* одна галочка на все предметы; пока её не трогали, решает настройка телефона «Уменьшение движения» */
+const animOn=()=>!document.documentElement.classList.contains('still');
+function setAnim(on){document.documentElement.classList.toggle('still',!on);try{localStorage.setItem('lion_anim',on?'1':'0')}catch(e){}}
+/* сменить страницу: draw рисует новую, dir 1 — вперёд, -1 — назад. Вложенный вызов рисует сразу */
+let moving=false,swiped=false;
+function move(draw,dir=1){const run=()=>{moving=true;try{draw()}finally{moving=false}};
+ if(moving||!animOn()||swiped){swiped=false;return moving?draw():run()}
+ document.documentElement.style.setProperty('--dx',28*dir+'px');
+ if(!document.startViewTransition){run();app.classList.remove('in');void app.offsetWidth;app.classList.add('in');return}
+ const nav=$('.nav'),r=nav.getBoundingClientRect();nav.style.viewTransitionName=!r.height||r.bottom>0?'nav':'none'; // уехавшее вверх меню не тянем через весь экран
+ const t=document.startViewTransition(run);t.ready.catch(()=>{});t.finished.catch(()=>{})}
+/* то, что появляется внутри уже открытой страницы: ответ, итог, объяснение. Вместе с новой страницей оно не мигает отдельно */
+const soft=e=>{if(e&&!moving)e.classList.add('soft');return e};
+/* жест «назад» браузер показывает сам, второй раз не двигаем */
+addEventListener('popstate',e=>{swiped=!!e.hasUAVisualTransition});
+function turn(e){const[a,b]=[e.oldURL,e.newURL].map(u=>place((u.split('#/')[1]||'')));
+ for(const i of[0,1,2])if(a[i]!=null&&b[i]!=null&&a[i]!==b[i])return b[i]>a[i]?1:-1;return 1}
+
 /* ---------- части страниц ---------- */
 const chevron='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function backBtn(t,to){const b=el('button',{className:'back',onclick:()=>go(to)});b.innerHTML=chevron;b.append(t);return b}
@@ -345,7 +377,7 @@ const small=t=>t?el('span',{className:'mut',textContent:t}):null;
 const wide=on=>document.body.classList.toggle('wide',on);
 function page(...c){keys={};wide(false);document.body.classList.remove('test');app.replaceChildren(el('div',{className:'page'},...c))}
 const foot=(...c)=>el('div',{className:'foot'},...c),frow=(...b)=>el('div',{className:'row'},...b);
-const res=(ok,t)=>el('p',{className:'res '+(ok?'ok':'bad'),textContent:(ok?'✓ ':'✗ ')+t,role:'status'});
+const res=(ok,t)=>soft(el('p',{className:'res '+(ok?'ok':'bad'),textContent:(ok?'✓ ':'✗ ')+t,role:'status'}));
 const SCHOOL='Львиная школа им.\u00a0Рустема Кантакузина';
 function hero(over,title,c=''){const l=el('div',{className:'lion','aria-hidden':'true'});l.innerHTML=LION;return el('header',{className:'hero '+c},l,over&&el('p',{className:'over',textContent:over}),h1(title))}
 function markBtn(u){const b=el('button',{className:'mark'}),draw=()=>b.setAttribute('aria-pressed',inMine(u));b.append(el('span',{className:'box'}),'Выучено');b.onclick=()=>{setMine(u,!inMine(u));draw()};draw();return b}
@@ -356,12 +388,12 @@ const norm=s=>s.toLowerCase().replaceAll('ё','е');
 const GRADES=[['Не помню',0],['С трудом',1],['Помню',2]];
 function grade(id,next){const A=GRADES.map(([t,g])=>{const f=()=>{answer(id,g);next(g)};return[f,el('button',{onclick:f},t,el('small',{textContent:when(plan(id,g).due)}))]});
  keys={1:A[0][0],2:A[1][0],3:A[2][0]};
- return foot(el('p',{},el('b',{textContent:'Удалось вспомнить? '}),el('span',{className:'mut',textContent:'Под ответом — когда карточка появится снова.'})),el('div',{className:'grade'},A.map(a=>a[1])))}
+ return soft(foot(el('p',{},el('b',{textContent:'Удалось вспомнить? '}),el('span',{className:'mut',textContent:'Под ответом — когда карточка появится снова.'})),el('div',{className:'grade'},A.map(a=>a[1]))))}
 $('#msg').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
 const say=t=>{$('#msg p').textContent=t;$('#msg').showModal()};
 
 /* ---------- переходы и клавиши ---------- */
-const go=h=>{h='#/'+h;if(location.hash===h||(h==='#/'&&!location.hash))route();else location.hash=h};
+const go=h=>{h='#/'+h;if(location.hash===h||(h==='#/'&&!location.hash))move(route);else location.hash=h};
 const focusTitle=()=>$('h1',app)?.focus({preventScroll:true});
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]')||e.target.closest('input,select,textarea,summary'))return;
  if(e.key===' '&&e.target.closest('button'))return;const f=keys[e.key];if(f){e.preventDefault();f()}});
@@ -430,7 +462,7 @@ function semSel(s,f){const e=el('select',{'aria-label':'Семестр'},['Об�
 const count=(s,L)=>`${L.filter(x=>isOk(s,x)).length} из ${L.length}`;
 const plain=t=>t.replace(/[⟦⟧]/g,'');
 
-function home(){if(!S.plan)return planAsk(null,SUBJ[CFG.id].what,o=>{S.plan={...o,from:Date.now()};save();route()});
+function home(){if(!S.plan)return planAsk(null,SUBJ[CFG.id].what,o=>{S.plan={...o,from:Date.now()};save();move(route)});
  const n=dueUnits().length,nq=dueUnits('q').length,nr=dueUnits('r').length,m=mineOf().length,P=pace(),b=(t,to,c='btn pri')=>btn(t,()=>go(to),c);
  const soon=()=>Math.min(...mineOf().map(u=>card(u)?.due||0));
  const[t,text,bs]=!m?['Отметьте, что уже выучили','Повторять будем только отмеченное.',[b('Вопросы','rep/q'),RX&&b('Рецепты','rep/r')]]
@@ -460,7 +492,7 @@ function cards(id,g='all',one){const s=SEC.get(id);if(!s)return go('');const che
  if(check&&!L.length)L=inSem(s);if(check)L=shuffle(L);
  if(!L.length)return page(backBtn(s.topics?'Темы':'К списку','s/'+id),h1('Здесь всё выучено'),p('Нажмите «Все» в списке, чтобы пройти ещё раз.'));
  const pos=id+'/'+g,want=one||S.pos[pos];let i=check?0:Math.max(0,L.findIndex(x=>x.id===want)),good=0,seen=0;
- const step=d=>{i=(i+d+L.length)%L.length;draw()};
+ const step=d=>{i=(i+d+L.length)%L.length;move(draw,d)};
  const draw=()=>{keys={};const x=L[i];if(!check){S.pos[pos]=x.id;save()}
   const info=el('span',{className:'mut',textContent:check?(seen?`верно ${good} из ${seen}`:sem(s)?sem(s)+' семестр':''):`${i+1} из ${L.length}`}),back=backBtn(...(check?['Закончить','s/'+id]:[s.topics?'Темы':'К списку','s/'+id]));
   const was=isOk(s,x),end=ok=>{seen++;if(ok)good++;if(check)info.textContent=`верно ${good} из ${seen}`};
@@ -482,8 +514,8 @@ function parts(s,x,main,end,next){const case_=x.c&&clue(x.c,'case'),box=el('div'
   const close=(ok,text)=>{done=true;if(!ok){allOk=false;hint();t.classList.add('lit');finish(false)}
    const last=k+1>=x.p.length,right=q.r&&q.r.map(j=>q.o[j]).join('; '),ex=[q.e&&el('ul',{},q.e.split('\n').map(v=>el('li',{textContent:v}))),q.w&&el('p',{className:'warn',textContent:q.w}),q.v&&el('p',{className:'src'+(/^(Сверено|Проверено)/.test(q.v)?' ok':''),textContent:q.v})].filter(Boolean);
    w.append(res(ok,text||(ok?'Верно':'Неверно')));
-   if(ok&&q.e)w.append(el('details',{open:!!q.w},el('summary',{textContent:'Объяснение'}),el('div',{className:'why'},ex)));
-   else if(ex.length||!ok&&right)w.append(el('div',{className:'why'},!ok&&right&&el('p',{},el('b',{textContent:q.r.length>1?'Правильные ответы: ':'Правильный ответ: '}),right),ex));
+   if(ok&&q.e)w.append(soft(el('details',{open:!!q.w},el('summary',{textContent:'Объяснение'}),el('div',{className:'why'},ex))));
+   else if(ex.length||!ok&&right)w.append(soft(el('div',{className:'why'},!ok&&right&&el('p',{},el('b',{textContent:q.r.length>1?'Правильные ответы: ':'Правильный ответ: '}),right),ex)));
    if(!last)return open(k+1);
    if(allOk)finish(true);end(allOk);main.textContent='Дальше';main.className='btn pri';main.onclick=next;main.focus({preventScroll:true})};
   if(q.l){ // сопоставление
@@ -496,7 +528,7 @@ function parts(s,x,main,end,next){const case_=x.c&&clue(x.c,'case'),box=el('div'
    w.append(mut(q.m?'Отметьте все верные ответы и нажмите «Проверить».':'Один правильный ответ.'),el('div',{className:'opts'},B));
    B.forEach((b,n)=>keys[n+1]=()=>b.click());
    main.textContent=q.m?'Проверить':'Не знаю, показать';main.className=q.m?'btn pri':'btn';main.onclick=()=>q.m&&!picked.size?say('Отметьте хотя бы один вариант.'):show()}
-  box.append(w)};
+  box.append(soft(w))};
  if(x.raw)box.append(el('ol',{className:'raw'},x.raw.map(v=>el('li',{textContent:v})))),main.textContent='Дальше',main.onclick=next;else open(0);
  // клавиши цифр ставит open(), а page() их сбрасывает: возвращаем после отрисовки
  const k0={...keys};queueMicrotask(()=>Object.assign(keys,{...k0,...keys}));
@@ -524,19 +556,19 @@ const RXAB=new RegExp('(?<![\\p{L}\\d])('+Object.keys(CFG.abbr).sort((a,b)=>b.le
 function answerBox(h){const b=el('div',{className:'ans'});b.innerHTML=h;const seen=new Set(),W=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),T=[];while(W.nextNode())T.push(W.currentNode);
  for(let t of T)for(let m;(m=RXAB.exec(t.data));){const w=t.splitText(m.index);t=w.splitText(m[0].length);if(!seen.has(m[0])){seen.add(m[0]);const k=m[0];w.replaceWith(el('button',{className:'ab',textContent:k,onclick:()=>say(k+' — '+CFG.abbr[k])}))}}
  return b}
-function versions(q){const body=el('div'),seg=el('div',{className:'seg',role:'group','aria-label':'Какой ответ показать'}),draw=()=>{$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',S.full===!!j));body.replaceChildren(answerBox(S.full?q.f:q.a))};
+function versions(q){const body=el('div'),seg=el('div',{className:'seg',role:'group','aria-label':'Какой ответ показать'}),draw=()=>{$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',S.full===!!j));body.replaceChildren(soft(answerBox(S.full?q.f:q.a)))};
  ['Краткий ответ','Полный ответ'].forEach((t,j)=>seg.append(el('button',{textContent:t,onclick:()=>{S.full=!!j;save();draw()}})));draw();return[seg,body]}
 function examQ(n){const q=QM.get(n);if(!q)return go('exam');const near=(x,t,l)=>el('button',{className:'btn sq','aria-label':l,textContent:t,disabled:!x,onclick:()=>go('q/'+x.n)}),a=QM.get(n-1),b=QM.get(n+1);
  page(el('div',{className:'split'},backBtn('Вопросы','exam'),markBtn('q'+n)),h1(n+'. '+q.t),...versions(q),foot(frow(near(a,'←','Предыдущий вопрос'),btn('Проверить себя',()=>go('recall/q'+n),'btn pri'),near(b,'→','Следующий вопрос'))));
  keys={ArrowLeft:()=>a&&go('q/'+a.n),ArrowRight:()=>b&&go('q/'+b.n)}}
 
 /* ---------- вспомнить и оценить ---------- */
-function ask(u,next,o){if(u[0]==='r'){const x=RM.get(u.slice(1)),main=el('button',{className:'btn'});let ok=false;
+function ask(u,next,o){move(()=>{if(u[0]==='r'){const x=RM.get(u.slice(1)),main=el('button',{className:'btn'});let ok=false;
   const c=recipe(RX,x,main,v=>{ok=v;answer(u,v?2:0);info.textContent='Повторим '+when(card(u).due)},()=>next(ok?2:0)),info=mut('');
   page(el('div',{className:'split'},backBtn(...o.back),small(o.right)),...c,foot(info,frow(main)));wide(true);document.body.classList.add('test');keys={' ':()=>main.click()}}
  else{const q=QM.get(+u.slice(1)),open=()=>{f.remove();$('.page',app).append(...versions(q),grade(u,next));},f=el('div',{style:'display:grid;gap:14px'},p('Ответьте вслух, как на экзамене. Потом сверьтесь с ответом.'),foot(frow(btn('Показать ответ',open,'btn pri'))));
   page(el('div',{className:'split'},backBtn(...o.back),o.mark?markBtn(u):small(o.right)),h1(q.n+'. '+q.t),f);document.body.classList.add('test');keys={' ':open}}
- scrollTo(0,0);focusTitle()}
+ scrollTo(0,0);focusTitle()})}
 function check(id){if(id!=='exam')return cards(id,'check');let last='';const step=()=>{const L=units('q').filter(u=>u!==last),n=L.filter(u=>!inMine(u));last=rnd(n.length?n:L);ask(last,step,{back:['Закончить','exam'],mark:true})};step()}
 const recall=u=>units().includes(u)?ask(u,()=>go('q/'+u.slice(1)),{back:['К вопросу','q/'+u.slice(1)]}):go('exam');
 
@@ -553,9 +585,9 @@ function rep(t){if(t!=='r'||!RX)t='q';const isQ=t==='q',box=el('div',{className:
  for(const[f,x]of[['all','Все'],['mine','Выученные'],['bad','С ошибками']]){const b=el('button',{textContent:x,onclick:()=>{repF=f;draw()}});b.dataset.f=f;seg.append(b)}
  page(backBtn('На главную',''),h1(isQ?'Повторение вопросов':'Повторение рецептов'),p('Отметьте то, что уже выучили. Повторять будем только это.'),isQ?seg:el('div',{className:'ctl',style:'flex-wrap:wrap'},seg,semSel(RX,draw)),el('div',{className:'split'},el('span'),all),box,bar);draw()}
 function repeat(t,all){const Q=(all?shuffle(mineOf(t)).sort((a,b)=>(card(a)?.t||0)-(card(b)?.t||0)):dueUnits(t)).slice(0,20),total=Q.length,tally=[0,0,0],again=new Set,back=['Закончить',t?'rep/'+t:''];let done=0;
- const finish=()=>{const n=all?0:dueUnits(t).length;page(h1(total?'Повторение закончено':mineOf(t).length?'Повторять пока нечего':'Пока ничего не отмечено'),total?p(`Вспомнили сразу: ${tally[2]}. С трудом: ${tally[1]}. Не вспомнили: ${tally[0]}.`):p('Отметьте выученное, и сайт будет повторять это с вами.'),n>0&&p(`Осталось на сегодня: ${n} ${cardsWord(n)}. Можно продолжить сейчас или позже.`),
+ const finish=()=>move(()=>{const n=all?0:dueUnits(t).length;page(h1(total?'Повторение закончено':mineOf(t).length?'Повторять пока нечего':'Пока ничего не отмечено'),total?p(`Вспомнили сразу: ${tally[2]}. С трудом: ${tally[1]}. Не вспомнили: ${tally[0]}.`):p('Отметьте выученное, и сайт будет повторять это с вами.'),n>0&&p(`Осталось на сегодня: ${n} ${cardsWord(n)}. Можно продолжить сейчас или позже.`),
    again.size>0&&el('section',{},el('h2',{textContent:'Стоит перечитать'}),el('div',{className:'rows'},[...again].map(u=>rowBtn(nameOf(u),'','',u[0]==='q'?'q/'+u.slice(1):`c/${RX.id}/all/${u.slice(1)}`)))),
-   frow(...[n>0&&btn('Продолжить',()=>route(),'btn pri'),btn('На главную',()=>go(''),n>0?'btn':'btn pri'),!(n>0)&&btn('Выбрать, что повторить',()=>go('rep/'+(t||'q')))].filter(Boolean)));focusTitle()};
+   frow(...[n>0&&btn('Продолжить',()=>move(route),'btn pri'),btn('На главную',()=>go(''),n>0?'btn':'btn pri'),!(n>0)&&btn('Выбрать, что повторить',()=>go('rep/'+(t||'q')))].filter(Boolean)));focusTitle()});
  const step=()=>{if(!Q.length)return finish();const u=Q.shift(),second=again.has(u);ask(u,g=>{if(!second)tally[g]++;if(!g&&!second){again.add(u);Q.push(u)}else done++;step()},{back,right:`${done+1} из ${total}`})};step()}
 
 /* ---------- меню и переходы ---------- */
@@ -567,7 +599,10 @@ function route(){const[a,b,c,d]=decodeURIComponent(location.hash.slice(2)).split
  ({'':home,s:()=>section(b),c:()=>cards(b,c,d),exam,q:()=>examQ(+b),check:()=>check(b),recall:()=>recall(b),rep:()=>rep(b),repeat:()=>repeat(b),again:()=>repeat(b,true)}[a||'']||home)();
  const g=SEC.get(b)?.group,first=g?CFG.secs.find(s=>s.group===g).id:b,at='s'===a||'c'===a||a==='check'&&b!=='exam'?'s/'+first:['exam','q','recall','check'].includes(a)?'exam':'';
  $$('button',nav).forEach(x=>x.dataset.go===at?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));scrollTo(0,0);focusTitle()}
-addEventListener('hashchange',route);
+/* место страницы: вкладка, глубина, номер — по ним понятно, вперёд это или назад */
+function place(h){const[a='',b='',c='',d='']=decodeURIComponent(h).split('/'),k=CFG.secs.findIndex(s=>s.id===b),g=SEC.get(b)?.group,tab=k<0?0:NAV.findIndex(x=>x[0]==='s/'+(g?CFG.secs.find(s=>s.group===g).id:b)),last=NAV.length-1;
+ return({'':[0,0,0],rep:[0,1,0],repeat:[0,2,0],again:[0,2,0],s:[tab,0,k],c:[tab,1,+c||0],check:[b==='exam'?last:tab,2,0],exam:[last,0,0],q:[last,1,+b],recall:[last,2,0]}[a]||[0,0,0])}
+addEventListener('hashchange',e=>move(route,turn(e)));
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 route();
 

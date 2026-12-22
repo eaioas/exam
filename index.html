@@ -8,6 +8,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Подготовка к экзаменам: патанатомия, патофизиология, фармакология.">
 <meta property="og:title" content="Львиная школа"><meta property="og:description" content="Подготовка к экзаменам: патанатомия, патофизиология, фармакология.">
+<script>/* выключенная анимация — до первого показа страницы */try{var a=localStorage.getItem('lion_anim');if(a?a==='0':matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='still'}catch(e){}</script>
 <style>
 /* цвета взяты из окраски препаратов: гематоксилин (сине-фиолетовый) и эозин (розовый) */
 :root{color-scheme:light dark;--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");--bg:#f7f5f9;--surface:#fff;--soft:#ebe7f1;--ink:#1d1830;--muted:#5e586e;--line:#dcd6e5;--edge:#b9b0c8;--hema:#4b3d91;--on-hema:#fff;--hema-soft:#e9e5f7;--eosin:#f7dfe8;--glass:#e6e1ec;--ok:#14713a;--ok-bg:#e4f4ea;--bad:#b3340c;--bad-bg:#fceee7;--warn:#7a5200;--warn-bg:#fbf1d9}
@@ -31,7 +32,7 @@ svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;str
 .nav button{display:flex;align-items:center;gap:8px;min-height:44px;border:0;background:none;padding:0 14px;border-radius:9px;font-size:15px;color:var(--muted)}
 .nav button:hover{background:var(--soft);color:var(--ink)}
 .nav button[aria-current=page]{color:var(--hema);background:var(--hema-soft);font-weight:600}
-main{max-width:932px;margin:0 auto;padding:8px 16px max(24px,env(safe-area-inset-bottom))}
+main{max-width:932px;margin:0 auto;padding:8px 16px max(24px,env(safe-area-inset-bottom));overflow-x:clip} /* лев заходит за край: без clip телефон уменьшает всю страницу */
 
 .btn{min-height:46px;padding:9px 18px;border-radius:12px;border:1px solid var(--edge);background:var(--surface);font-size:16px;line-height:1.25}
 .btn:hover{border-color:var(--hema)}
@@ -51,7 +52,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:2
 .note{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:15px}
 
 /* главная */
-body.wide main,body.wide .nav{max-width:1360px}
+body.wide main{max-width:1360px}
 .page{display:grid;gap:16px;align-content:start}
 .page>h1,.list>h1{font-size:clamp(26px,4.4vw,32px);line-height:1.12;letter-spacing:-.025em}
 .page section{display:grid;gap:10px}
@@ -221,21 +222,32 @@ dialog .in{padding:20px;display:grid;gap:14px}
  .test #view{height:37vh;height:37dvh}
  .seg button{padding:0 10px}
 }
+/* движение. Страница меняется целиком: старая гаснет, новая проявляется с небольшим сдвигом. Меню и «Проверить себя» стоят на месте.
+   .still — анимация выключена в «Настройках» (или в телефоне просят меньше движения) */
+html{--dx:-28px;--move:cubic-bezier(.25,.6,.2,1);scrollbar-gutter:stable}
 @view-transition{navigation:auto}
-@media(prefers-reduced-motion:no-preference){
- #stage.ease{transition:transform .28s ease-out}
- @keyframes rise{from{opacity:0;transform:translateY(6px)}}@keyframes fade{from{opacity:0}}@keyframes grow{from{transform:scaleX(0)}}
- .page>*:not(.foot),.list>*,.head,.side>*:not(.foot){animation:rise .24s cubic-bezier(.2,.7,.3,1) backwards}
- .ans,.side .col>*,.grade,.res{animation:fade .24s ease-out backwards}
- .hero .lion{animation:none}
- button,.subject,.opt,.mark,.box,.mk input,.item{transition:background-color .15s ease-out,border-color .15s ease-out,color .15s ease-out,transform .15s ease-out}
- .btn:active,.opt:not(:disabled):active,.item:active,.subject:active,.mark:active,.grade button:active{transform:scale(.985)}
- #stage img{transition:opacity .22s ease-out}#stage.wait img{opacity:0}
- #stage path,.pin{animation:fade .22s ease-out}
- progress::-webkit-progress-value{transition:inline-size .35s ease-out}
- dialog[open]{animation:fade .18s ease-out}
-}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@keyframes out{to{opacity:0;transform:translateX(calc(var(--dx)*-1))}}@keyframes in{from{opacity:0;transform:translateX(var(--dx))}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes fade{from{opacity:0}}@keyframes gone{to{opacity:0}}@keyframes sheet{from{opacity:0;transform:translateY(24px)}}
+::view-transition{background:var(--bg);pointer-events:none}
+::view-transition-old(root){animation:out .27s var(--move) both;mix-blend-mode:normal}
+::view-transition-new(root){animation:in .38s var(--move) .07s both;mix-blend-mode:normal}
+.fab{view-transition-name:fab}
+::view-transition-group(nav),::view-transition-group(fab),::view-transition-new(nav),::view-transition-new(fab){animation:none}
+::view-transition-old(nav),::view-transition-old(fab){display:none}
+::view-transition-old(nav):only-child,::view-transition-old(fab):only-child{display:block;animation:gone .27s ease-out both}
+::view-transition-new(nav):only-child,::view-transition-new(fab):only-child{animation:fade .38s ease-out .07s both}
+#app.in{animation:in .4s var(--move) backwards}
+.soft{animation:fade .45s ease-out backwards}.part.soft{animation-name:rise;animation-timing-function:var(--move)}
+#stage.ease{transition:transform .45s var(--move)}
+#stage img{transition:opacity .35s ease-out}#stage.wait img{opacity:0}
+#stage path,.pin{animation:fade .35s ease-out}
+progress::-webkit-progress-value{transition:inline-size .5s ease-out}
+dialog[open]{animation:fade .35s ease-out}dialog.sheet[open]{animation:sheet .45s var(--move)}dialog::backdrop{animation:fade .35s ease-out}
+button,.subject,.opt,.mark,.box,.mk input,.item{transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out,transform .15s ease-out}
+.btn:active,.opt:not(:disabled):active,.item:active,.subject:active,.mark:active,.grade button:active{transform:scale(.985)}
+.still *,.still *::before,.still *::backdrop{animation:none!important;transition:none!important}
+.still::view-transition-group(*),.still::view-transition-old(*),.still::view-transition-new(*){animation:none!important}
+.still::view-transition-old(*){display:none}
 </style></head><body>
 <nav class="nav" aria-label="Разделы">
  <button data-go="home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Главная</button>
@@ -294,6 +306,25 @@ function planCard(P){const d=P.left,t=daysLeft(d);
 const iso=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dateInput=v=>el('input',{type:'date',min:iso(Date.now()),value:v||''});
 
+/* ---------- движение ---------- */
+/* одна галочка на все предметы; пока её не трогали, решает настройка телефона «Уменьшение движения» */
+const animOn=()=>!document.documentElement.classList.contains('still');
+function setAnim(on){document.documentElement.classList.toggle('still',!on);try{localStorage.setItem('lion_anim',on?'1':'0')}catch(e){}}
+/* сменить страницу: draw рисует новую, dir 1 — вперёд, -1 — назад. Вложенный вызов рисует сразу */
+let moving=false,swiped=false;
+function move(draw,dir=1){const run=()=>{moving=true;try{draw()}finally{moving=false}};
+ if(moving||!animOn()||swiped){swiped=false;return moving?draw():run()}
+ document.documentElement.style.setProperty('--dx',28*dir+'px');
+ if(!document.startViewTransition){run();app.classList.remove('in');void app.offsetWidth;app.classList.add('in');return}
+ const nav=$('.nav'),r=nav.getBoundingClientRect();nav.style.viewTransitionName=!r.height||r.bottom>0?'nav':'none'; // уехавшее вверх меню не тянем через весь экран
+ const t=document.startViewTransition(run);t.ready.catch(()=>{});t.finished.catch(()=>{})}
+/* то, что появляется внутри уже открытой страницы: ответ, итог, объяснение. Вместе с новой страницей оно не мигает отдельно */
+const soft=e=>{if(e&&!moving)e.classList.add('soft');return e};
+/* жест «назад» браузер показывает сам, второй раз не двигаем */
+addEventListener('popstate',e=>{swiped=!!e.hasUAVisualTransition});
+function turn(e){const[a,b]=[e.oldURL,e.newURL].map(u=>place((u.split('#/')[1]||'')));
+ for(const i of[0,1,2])if(a[i]!=null&&b[i]!=null&&a[i]!==b[i])return b[i]>a[i]?1:-1;return 1}
+
 /* ---------- части страниц ---------- */
 const chevron='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function backBtn(t,to){const b=el('button',{className:'back',onclick:()=>go(to)});b.innerHTML=chevron;b.append(t);return b}
@@ -301,7 +332,7 @@ const small=t=>t?el('span',{className:'mut',textContent:t}):null;
 const wide=on=>document.body.classList.toggle('wide',on);
 function page(...c){keys={};wide(false);document.body.classList.remove('test');app.replaceChildren(el('div',{className:'page'},...c))}
 const foot=(...c)=>el('div',{className:'foot'},...c),frow=(...b)=>el('div',{className:'row'},...b);
-const res=(ok,t)=>el('p',{className:'res '+(ok?'ok':'bad'),textContent:(ok?'✓ ':'✗ ')+t,role:'status'});
+const res=(ok,t)=>soft(el('p',{className:'res '+(ok?'ok':'bad'),textContent:(ok?'✓ ':'✗ ')+t,role:'status'}));
 const SCHOOL='Львиная школа им.\u00a0Рустема Кантакузина';
 function hero(over,title,c=''){const l=el('div',{className:'lion','aria-hidden':'true'});l.innerHTML=LION;return el('header',{className:'hero '+c},l,over&&el('p',{className:'over',textContent:over}),h1(title))}
 function markBtn(u){const b=el('button',{className:'mark'}),draw=()=>b.setAttribute('aria-pressed',inMine(u));b.append(el('span',{className:'box'}),'Выучено');b.onclick=()=>{setMine(u,!inMine(u));draw()};draw();return b}
@@ -312,12 +343,12 @@ const norm=s=>s.toLowerCase().replaceAll('ё','е');
 const GRADES=[['Не помню',0],['С трудом',1],['Помню',2]];
 function grade(id,next){const A=GRADES.map(([t,g])=>{const f=()=>{answer(id,g);next(g)};return[f,el('button',{onclick:f},t,el('small',{textContent:when(plan(id,g).due)}))]});
  keys={1:A[0][0],2:A[1][0],3:A[2][0]};
- return foot(el('p',{},el('b',{textContent:'Удалось вспомнить? '}),el('span',{className:'mut',textContent:'Под ответом — когда карточка появится снова.'})),el('div',{className:'grade'},A.map(a=>a[1])))}
+ return soft(foot(el('p',{},el('b',{textContent:'Удалось вспомнить? '}),el('span',{className:'mut',textContent:'Под ответом — когда карточка появится снова.'})),el('div',{className:'grade'},A.map(a=>a[1]))))}
 $('#msg').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
 const say=t=>{$('#msg p').textContent=t;$('#msg').showModal()};
 
 /* ---------- переходы и клавиши ---------- */
-const go=h=>{h='#/'+h;if(location.hash===h||(h==='#/'&&!location.hash))route();else location.hash=h};
+const go=h=>{h='#/'+h;if(location.hash===h||(h==='#/'&&!location.hash))move(route);else location.hash=h};
 const focusTitle=()=>$('h1',app)?.focus({preventScroll:true});
 document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||$('dialog[open]')||e.target.closest('input,select,textarea,summary'))return;
  if(e.key===' '&&e.target.closest('button'))return;const f=keys[e.key];if(f){e.preventDefault();f()}});
@@ -427,7 +458,7 @@ function apply(){const w=nw()*z,h=nh()*z,W=view.clientWidth,H=view.clientHeight;
  stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty('--z',z)}
 function fit(){z=fitZ();apply()}
 function zoom(f,cx=view.clientWidth/2,cy=view.clientHeight/2){const n=Math.min(Math.max(8,fitZ()*4),Math.max(fitZ(),z*f));tx=cx-(cx-tx)*n/z;ty=cy-(cy-ty)*n/z;z=n;apply()}
-const ease=f=>{stage.classList.add('ease');f();setTimeout(()=>stage.classList.remove('ease'),300)};
+const ease=f=>{stage.classList.add('ease');f();setTimeout(()=>stage.classList.remove('ease'),470)};
 function focusReg(r,m=2.2){z=Math.max(fitZ(),Math.min(4,view.clientWidth/(r.w*nw()*m),view.clientHeight/(r.h*nh()*m)));tx=view.clientWidth/2-(r.x+r.w/2)*nw()*z;ty=view.clientHeight/2-(r.y+r.h/2)*nh()*z;apply()}
 $('#zi',tpl).onclick=()=>ease(()=>zoom(1.6));$('#zo',tpl).onclick=()=>ease(()=>zoom(1/1.6));$('#fit',tpl).onclick=()=>ease(fit);
 view.addEventListener('wheel',e=>{e.preventDefault();const b=view.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-b.left,e.clientY-b.top)},{passive:false});
@@ -517,7 +548,7 @@ const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||/Mac/.test(UA)&&na
 const NET=WEB&&'caches'in window&&'serviceWorker'in navigator;let asked=0,installer=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installer=e;$$('.install').forEach(b=>b.classList.remove('hide'))});
 const steps=at=>(at==='school'?[(IOS||ANDROID)&&!APP&&!S.opt.inst&&'inst',NET&&APP&&!S.opt.dl&&'dl']:[!S.opt.plan&&'plan']).filter(Boolean);
-function welcome(L){asked=Math.max(asked,L.length);const done=k=>()=>{if(k)S.opt[k]=1;save();route()},no=asked>1&&mut(`Шаг ${asked-L.length+1} из ${asked}`);
+function welcome(L){asked=Math.max(asked,L.length);const done=k=>()=>{if(k)S.opt[k]=1;save();move(route)},no=asked>1&&mut(`Шаг ${asked-L.length+1} из ${asked}`);
  if(L[0]==='inst')return page(no,h1('Добавьте сайт на экран телефона'),p('Он будет открываться одним нажатием и работать без интернета, а прогресс не пропадёт.'),installGuide(),el('div',{className:'row'},btn('Продолжить в браузере',done('inst'))));
  if(L[0]==='dl')return page(no,h1('Скачать снимки на телефон?'),p('Тогда все три предмета будут работать без интернета.'),offlineBox(),el('div',{className:'row'},btn('Дальше',done('dl'))));
  planAsk(no,'препаратов и вопросов',o=>{setPlan(o);done()()})}
@@ -547,6 +578,7 @@ function phone(){page(backBtn('Настройки','more'),h1('Телефон и
 /* ---------- настройки: общие для всех предметов ---------- */
 function more(){const G=groups(),ok=G.filter(isDone).length;
  page(WEB?backBtn('Все предметы',''):backBtn('На главную','home'),h1('Настройки'),el('section',{},el('h2',{textContent:'План к экзамену'}),mut('Сколько дней осталось, сколько учить в день и успеваете ли. Появляется на главной предмета.'),planBox()),
+  el('section',{},el('h2',{textContent:'Вид'}),el('div',{className:'rows'},el('label',{className:'switch'},el('span',{},el('b',{textContent:'Анимация'}),mut('Плавные переходы между страницами, во всех предметах')),el('input',{type:'checkbox',checked:animOn(),onchange:e=>setAnim(e.target.checked)})))),
   WEB&&el('section',{},el('h2',{textContent:'Телефон'}),el('div',{className:'rows'},rowBtn('Добавить на экран и скачать снимки','Чтобы заниматься без интернета. Инструкция для iPhone и Android','','phone'))),
   el('section',{},el('h2',{textContent:'Прогресс'}),el('div',{className:'rows'},rowBtn('Сохранить в файл','Чтобы перенести на другой телефон или компьютер','',saveProgress),rowBtn('Загрузить из файла','Прогресс объединится с тем, что уже есть здесь','',()=>pickFile(loadProgress)),
    WEB&&rowBtn('Начать заново','Стереть прогресс по патофизиологии или фармакологии','','reset'))),
@@ -593,7 +625,7 @@ function study(n){const d=byN(n);if(!d)return go('list');const i=D.indexOf(d),f=
   parts:['Структуры',()=>[structs(d,()=>cur)]],
   qa:['Вопросы',()=>f?[el('div',{},...f.qa.map(([q,a])=>el('details',{},el('summary',{textContent:q}),p(a)))),QS.some(q=>f.exam?.includes(q.id))&&el('section',{},el('h2',{textContent:'Этот препарат в вопросах экзамена'}),...QS.filter(q=>f.exam.includes(q.id)).map(q=>btn(q.n+'. '+q.t,()=>go('q/'+q.id),'link')))]:[mut('Вопросы к этому препарату появятся после пробы.')]]};
  const test={about:['Проверить себя','recall/p'+n],parts:['Найти на снимке','find/'+n],qa:['Проверить вопросы','drill/'+n]},main=btn('',()=>go(test[tab][1]),'btn pri');
- const draw=()=>{$$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));main.textContent=test[tab][0];body.replaceChildren(...T[tab][1]().filter(Boolean))};
+ const draw=()=>{$$('button',seg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));main.textContent=test[tab][0];body.replaceChildren(...T[tab][1]().filter(Boolean).map(soft))};
  for(const t in T){const b=el('button',{textContent:T[t][0],onclick:()=>{if(tab==='parts'&&t!=='parts')show(cur);tab=t;draw()}});b.dataset.t=t;seg.append(b)}
  side.append(seg,body,foot(frow(el('button',{className:'btn sq','aria-label':'Предыдущий препарат',textContent:'←',onclick:()=>near(-1)}),main,el('button',{className:'btn sq','aria-label':'Следующий препарат',textContent:'→',onclick:()=>near(1)}))));
  draw();keys={ArrowLeft:()=>near(-1),ArrowRight:()=>near(1)}}
@@ -606,12 +638,12 @@ function quiz(){const weak=D.filter(d=>state('p'+d.n)==='bad'&&d.n!==prev),pool=
  const box=el('div',{className:'opts'}),O=shuffle([d,...shuffle(D.filter(x=>x!==d)).slice(0,3)]);side.append(box);
  O.forEach((o,j)=>{const b=el('button',{className:'opt'},el('i',{textContent:j+1}),o.name);b.onclick=()=>{const ok=o===d;S.stats.all++;if(ok)S.stats.ok++;answer('p'+d.n,ok?1:0);$('.mut',head).textContent=score();over.masks=false;overlay();
    $$('.opt',box).forEach((x,i)=>{x.disabled=true;if(O[i]===d){x.classList.add('ok');$('i',x).textContent='✓'}});if(!ok){b.classList.add('bad');$('i',b).textContent='✗'}
-   const n=btn('Следующий препарат',quiz,'btn pri');
-   box.after(res(ok,ok?'Верно':'Правильно: '+d.name),p(d.info?'Главный признак: '+d.info.signs[0]+'.':'На этом препарате ищут: '+d.items.map(x=>x[0].toLowerCase()+x.slice(1)).join('; ')+'.'),foot(frow(btn('Разобрать',()=>go('p/'+d.n)),n)));n.focus({preventScroll:true});keys={' ':quiz,ArrowRight:quiz}};box.append(b)});
+   const more_=()=>move(quiz),n=btn('Следующий препарат',more_,'btn pri');
+   box.after(res(ok,ok?'Верно':'Правильно: '+d.name),p(d.info?'Главный признак: '+d.info.signs[0]+'.':'На этом препарате ищут: '+d.items.map(x=>x[0].toLowerCase()+x.slice(1)).join('; ')+'.'),foot(frow(btn('Разобрать',()=>go('p/'+d.n)),n)));n.focus({preventScroll:true});keys={' ':more_,ArrowRight:more_}};box.append(b)});
  keys=Object.fromEntries(O.map((_,j)=>[j+1,()=>$$('.opt',box)[j].click()]))}
 
 /* ---------- вспомнить без подсказок и повторение ---------- */
-function ask(u,next,o){({p:()=>askSlide(byN(num(u)),u,next,o),a:()=>askShort(u,next,o),s:()=>askFind(u,next,o),q:()=>askExam(QM.get(u.slice(1)),u,next,o)})[u[0]]();scrollTo(0,0);focusTitle()}
+function ask(u,next,o){move(()=>{({p:()=>askSlide(byN(num(u)),u,next,o),a:()=>askShort(u,next,o),s:()=>askFind(u,next,o),q:()=>askExam(QM.get(u.slice(1)),u,next,o)})[u[0]]();scrollTo(0,0);focusTitle()})}
 /* по очереди спросить список и вернуться */
 function series(L,back){let i=0;const step=()=>i<L.length?ask(L[i++],step,{back,right:`${i} из ${L.length}`}):go(back[1]);step()}
 function askSlide(d,id,next,o){work('Что это за препарат?',{test:true,...o});show(mainKey(d),{masks:true});
@@ -619,12 +651,12 @@ function askSlide(d,id,next,o){work('Что это за препарат?',{test
   side.replaceChildren(...[f.sut&&p(f.sut),part('Как узнать',f.signs&&ul(f.signs)),part('Структуры',structs(d,()=>mainKey(d))),part('Исходы',f.outcome),grade(id,next)].filter(Boolean))};
  side.append(p(`Назовите препарат и найдите на снимке ${d.items.length} ${plural(d.items.length,'структуру','структуры','структур')}. Когда вспомните, сверьтесь с ответом.`),foot(frow(btn('Показать ответ',open,'btn pri'))));keys={' ':open}}
 function askShort(u,next,o){const d=byN(num(u)),[q,a]=d.info.qa.find(x=>x[2]===u.split('-')[1]);work(q,{test:true,...o});show(mainKey(d));const name=mut(d.n+'. '+d.name);
- const open=()=>side.replaceChildren(name,p(a),grade(u,next));
+ const open=()=>side.replaceChildren(name,soft(p(a)),grade(u,next));
  side.append(name,p('Ответьте своими словами, потом сверьтесь.'),foot(frow(btn('Показать ответ',open,'btn pri'))));keys={' ':open}}
 /* вопрос экзамена: каждая часть ответа оценивается отдельно, в повторение приходят только нужные части */
 function askExam(q,u,next,o){const all=cardsOf(u),ids=o.only||all,title=id=>q.p.find(x=>u+'#'+x[0]===id)[1],some=ids.length<all.length;
  const box=el('div',{className:'page'},el('div',{className:'row',style:'justify-content:space-between'},backBtn(...o.back),small(o.right)),mut(SECTIONS[q.s]+' патологическая анатомия'),h1(q.n+'. '+q.t));
- const open=()=>{f.remove();const a=answerBox(q.a),sec=id=>$(`[data-p="${id.split('#')[1]}"]`,a);
+ const open=()=>{f.remove();const a=soft(answerBox(q.a)),sec=id=>$(`[data-p="${id.split('#')[1]}"]`,a);
   if(some){const rest=el('div',{className:'ans'}),d=el('details',{},el('summary',{textContent:'Остальной ответ'}),rest);rest.append(...all.filter(id=>!ids.includes(id)).map(sec));a.append(d)}
   box.append(a);if(ids.length===1)return box.append(grade(ids[0],g=>next(g,g?[]:ids)));
   const mark={},main=btn('Всё помню',()=>{ids.forEach(id=>answer(id,mark[id]??2));next(Math.min(...ids.map(id=>mark[id]??2)),ids.filter(id=>mark[id]===0))},'btn pri');
@@ -642,10 +674,10 @@ function repeat(t,all){const get=()=>all?shuffle(repUnits(t)).sort((a,b)=>lastOf
   ask(u,(g,failed)=>{if(!second)tally[g]++;if(!g&&!second){again.set(u,failed);Q.push(u)}else done++;step()},{back:home_,right:`${done+1} из ${total}`,only:u[0]!=='q'?null:second?again.get(u):all?null:todo(u)})};
  const title=u=>u[0]==='q'?QM.get(u.slice(1)).t:u[0]==='a'?byN(num(u)).info.qa.find(x=>x[2]===u.split('-')[1])[0]:u[0]==='s'?byN(num(u)).items[+u.split('-')[1]]:byN(num(u)).name;
  const note=u=>u[0]==='q'?QM.get(u.slice(1)).p.length>1?again.get(u).map(id=>QM.get(u.slice(1)).p.find(x=>u+'#'+x[0]===id)[1]).join(', '):'':u[0]==='p'?'':byN(num(u)).name;
- const finish=()=>{const bad=[...again.keys()],left=all?0:dueUnits(t).length;
+ const finish=()=>move(()=>{const bad=[...again.keys()],left=all?0:dueUnits(t).length;
   page(h1(total?'Повторение закончено':mineOf(t).length?'Повторять пока нечего':'Пока ничего не отмечено'),total?p(`Вспомнили сразу: ${tally[2]}. С трудом: ${tally[1]}. Не вспомнили: ${tally[0]}.`):p('Отметьте выученное, и сайт будет повторять это с вами.'),left>0&&p(`Осталось на сегодня: ${left} ${cardsWord(left)}. Можно продолжить сейчас или позже.`),
    bad.length>0&&el('section',{},el('h2',{textContent:'Стоит перечитать'}),el('div',{className:'rows'},bad.map(u=>rowBtn(title(u),note(u),'',()=>{tab={a:'qa',s:'parts'}[u[0]]||'about';go(u[0]==='q'?'q/'+u.slice(1):'p/'+num(u))})))),
-   frow(...[left>0&&btn('Продолжить',()=>route(),'btn pri'),btn('На главную',()=>go('home'),left>0?'btn':'btn pri'),!(left>0)&&btn('Выбрать, что повторить',()=>go('rep/'+(t||'p')))].filter(Boolean)));focusTitle()};step()}
+   frow(...[left>0&&btn('Продолжить',()=>move(route),'btn pri'),btn('На главную',()=>go('home'),left>0?'btn':'btn pri'),!(left>0)&&btn('Выбрать, что повторить',()=>go('rep/'+(t||'p')))].filter(Boolean)));focusTitle()});step()}
 
 /* ---------- найти структуру ---------- */
 let lastFind='';
@@ -676,7 +708,7 @@ function teacher(n,skip=[]){const G=groups(),left=G.filter(g=>!isDone(g)&&!skip.
    el('section',{},el('h2',{textContent:'По препаратам'}),el('div',{className:'rows'},per.map(([k,g])=>rowBtn(k+'. '+byN(k).name,'',`${g.filter(isDone).length} из ${g.length}`,'teacher/'+k)))))}
  const mine=n==='all'?left:left.filter(g=>g.p===+n);
  if(!mine.length){page(h1(n==='all'?'Проверка закончена':'Этот препарат проверен'),n==='all'?p('Спасибо! Отправьте результат: файл с ответами нужно вернуть тому, кто прислал вам этот сайт.'):null,el('div',{className:'row'},n==='all'?btn('Отправить результат',sendMarks,'btn pri'):btn('Дальше по порядку',()=>go('teacher/all'),'btn pri'),btn('К списку',()=>go('teacher'))));return focusTitle()}
- const g=mine[0],d=byN(g.p),next=(v)=>{if(v)S.user.review[g.id]=v;save();teacher(n,v?skip:[...skip,g.id]);scrollTo(0,0);focusTitle()};
+ const g=mine[0],d=byN(g.p),next=(v)=>{if(v)S.user.review[g.id]=v;save();move(()=>{teacher(n,v?skip:[...skip,g.id]);scrollTo(0,0);focusTitle()})};
  work(g.name,{test:true,back:['К списку','teacher'],right:`осталось ${mine.length}`});
  const main=()=>{show(g.k,{src:true,regs:regions().filter(r=>r.p===g.p&&r.i===g.i&&r.k===g.k)});const from=[...new Set(g.regs.map(r=>r.src))];
   const orig=g.k.replace(/-(клетки-)?чистый$/,''),note=el('input',{type:'text',placeholder:'Комментарий, если нужен','aria-label':'Комментарий',value:S.user.comments[g.id]||''});note.oninput=()=>{S.user.comments[g.id]=note.value;save()};
@@ -728,7 +760,7 @@ function answerBox(h){const b=el('div',{className:'ans'});b.innerHTML=h;
  for(let t of T)for(let m;(m=rx.exec(t.data));){const w=t.splitText(m.index);t=w.splitText(m[0].length);if(!seen.has(m[0])){seen.add(m[0]);w.replaceWith(el('button',{className:'ab',textContent:m[0],onclick:()=>say(m[0]+' — '+ABBR[m[0]])}))}}
  return b}
 function examQ(id){const q=QS.find(q=>q.id===id);if(!q)return go('exam');const i=QS.indexOf(q),body=el('div'),seg=el('div',{className:'seg',role:'group','aria-label':'Какой ответ показать'});
- const draw=()=>{$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',!!S.opt.full===!!j));body.replaceChildren(answerBox(S.opt.full?q.f:q.a));
+ const draw=()=>{$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',!!S.opt.full===!!j));body.replaceChildren(soft(answerBox(S.opt.full?q.f:q.a)));
   if(!S.opt.full&&q.p.length>1)for(const[i]of q.p)if(card('q'+id+'#'+i)?.bad){const x=$(`[data-p="${i}"]`,body),t=el('i',{className:'st bad',textContent:'эту часть не вспомнили'}),h=$('h3',x);h?h.after(t):x.prepend(t)}};
  ['Краткий ответ','Полный ответ'].forEach((t,j)=>seg.append(el('button',{textContent:t,onclick:()=>{S.opt.full=!!j;save();draw()}})));
  const rel=D.filter(d=>d.info?.exam?.includes(id)),near=(x,t,l)=>x&&el('button',{className:'btn sq','aria-label':l,textContent:t,onclick:()=>go('q/'+x.id)});
@@ -751,7 +783,10 @@ function route(){const[a,b,c]=decodeURIComponent(location.hash.slice(2)).split('
  const sec={'':'home',home:'home',rep:'home',list:'list',p:'list',exam:'exam',q:'exam'}[a||''];$$('.nav button').forEach(x=>x.dataset.go===sec?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
  scrollTo(0,0);focusTitle()}
 $$('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.go));
-addEventListener('hashchange',route);
+/* место страницы: вкладка, глубина, номер — по ним понятно, вперёд это или назад */
+function place(h){const[a='',b='']=decodeURIComponent(h).split('/'),n=b.split('-').reduce((s,x)=>s*1000+(parseInt(x.replace(/\D/g,''))||0),0);
+ return({'':[-1,0],more:[-1,1],phone:[-1,2],reset:[-1,2],teacher:[-1,2],edit:[-1,3],home:[0,0],rep:[0,1],repeat:[0,2],again:[0,2],list:[1,0],p:[1,1],exam:[2,0],q:[2,1]}[WEB||a?a:'home']||[null,2]).concat(n)}
+addEventListener('hashchange',e=>move(route,turn(e)));
 if(NET)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 route();
 </script>
