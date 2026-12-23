@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-QBBHA0BgxrnBkkcTkRO1ox87sXtbFc6SW2NvSELD8h0='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121016" media="(prefers-color-scheme:dark)">
 <title>Львиная школа — Патанатомия</title>
@@ -258,7 +259,7 @@ button,.subject,.opt,.mark,.box,.mk input,.item{transition:background-color .2s 
 <div id="workTpl" class="hide"><div class="work"><div class="head"></div>
  <div class="pic"><div id="view"><div id="stage"><img id="img" alt=""><svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><div class="tools"><button id="zi" aria-label="Приблизить">＋</button><button id="zo" aria-label="Отдалить">－</button><button id="fit" aria-label="Показать целиком"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 6V1h5M12 1h5v5M17 12v5h-5M6 17H1v-5"/></svg></button></div></div><div id="thumbs"></div></div>
  <div class="side"></div></div></div>
-<dialog id="msg"><div class="in"><p></p><button class="btn" onclick="this.closest('dialog').close()">Понятно</button></div></dialog>
+<dialog id="msg"><div class="in"><p></p><button class="btn">Понятно</button></div></dialog>
 <dialog id="big" aria-label="Рисунок"><div class="pan"><img alt="Рисунок крупно"></div><button class="btn">Закрыть</button></dialog>
 <input type="file" id="file" accept=".json,application/json" class="hide" aria-label="Файл">
 <script>
@@ -344,7 +345,7 @@ const GRADES=[['Не помню',0],['С трудом',1],['Помню',2]];
 function grade(id,next){const A=GRADES.map(([t,g])=>{const f=()=>{answer(id,g);next(g)};return[f,el('button',{onclick:f},t,el('small',{textContent:when(plan(id,g).due)}))]});
  keys={1:A[0][0],2:A[1][0],3:A[2][0]};
  return soft(foot(el('p',{},el('b',{textContent:'Удалось вспомнить? '}),el('span',{className:'mut',textContent:'Под ответом — когда карточка появится снова.'})),el('div',{className:'grade'},A.map(a=>a[1]))))}
-$('#msg').onclick=e=>{if(e.target===e.currentTarget)e.currentTarget.close()};
+$('#msg').onclick=e=>{if(e.target===e.currentTarget||e.target.closest('.btn'))e.currentTarget.close()};
 const say=t=>{$('#msg p').textContent=t;$('#msg').showModal()};
 
 /* ---------- переходы и клавиши ---------- */
