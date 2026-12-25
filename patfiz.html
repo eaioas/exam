@@ -141,6 +141,13 @@ body.hasfab main{padding-bottom:104px}
 .tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .tools button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(14,12,18,.74);color:#fff;font-size:22px;display:grid;place-items:center}
 .pin{position:absolute;width:calc(18px/var(--z));height:calc(18px/var(--z));margin:calc(-9px/var(--z)) 0 0 calc(-9px/var(--z));border-radius:50%;border:calc(3px/var(--z)) solid #fff;background:#d6336c;box-shadow:0 0 0 calc(1.5px/var(--z)) #000;pointer-events:none}
+.dot{position:absolute;width:calc(var(--d)/var(--z));height:calc(var(--d)/var(--z));margin:calc(var(--d)/var(--z)/-2) 0 0 calc(var(--d)/var(--z)/-2);border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--d)/var(--z)/8) #000;pointer-events:none}
+.dot.add,.dot.on{--d:16px}
+.dot.add{background:linear-gradient(#000,#000) center/60% calc(2px/var(--z)) no-repeat,linear-gradient(#000,#000) center/calc(2px/var(--z)) 60% no-repeat,#ffd21f;box-shadow:0 0 0 calc(1px/var(--z)) #000}
+.dot.on{background:#d6336c;box-shadow:0 0 0 calc(3px/var(--z)) #fff,0 0 0 calc(5px/var(--z)) #000}
+#view.pts #stage path,#view.aim #stage path{animation:none}
+.btn:disabled{opacity:.45;cursor:default}.btn:disabled:hover{border-color:var(--edge)}
+.steps{padding-left:22px;display:grid;gap:6px;max-width:68ch}
 .mask{position:absolute;background:#6d6878;border-radius:calc(4px/var(--z));pointer-events:none}
 #thumbs{scrollbar-width:thin;display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
 #thumbs:empty{display:none}
@@ -240,7 +247,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
  body:not(.test) .foot{bottom:calc(62px + env(safe-area-inset-bottom))}
  .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
  .sheet{margin:auto auto max(12px,env(safe-area-inset-bottom))}
- body.school{padding-bottom:0}
+ body.school{padding-bottom:0}body.school .foot{bottom:0}
 }
 @media(max-width:520px){
  main{padding-inline:12px}

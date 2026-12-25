@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-AiO6ixwvR8OgcF72z+tgxRymfZTBw39P5JMS4ZNSS3o='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-pzDN8goIDIT8mjQbPyNSlDlhI17q8PMq2ZWw6SG0law='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121016" media="(prefers-color-scheme:dark)">
 <title>Львиная школа — Патанатомия</title>
@@ -141,6 +141,13 @@ body.hasfab main{padding-bottom:104px}
 .tools{position:absolute;right:10px;bottom:10px;display:flex;gap:6px}
 .tools button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(14,12,18,.74);color:#fff;font-size:22px;display:grid;place-items:center}
 .pin{position:absolute;width:calc(18px/var(--z));height:calc(18px/var(--z));margin:calc(-9px/var(--z)) 0 0 calc(-9px/var(--z));border-radius:50%;border:calc(3px/var(--z)) solid #fff;background:#d6336c;box-shadow:0 0 0 calc(1.5px/var(--z)) #000;pointer-events:none}
+.dot{position:absolute;width:calc(var(--d)/var(--z));height:calc(var(--d)/var(--z));margin:calc(var(--d)/var(--z)/-2) 0 0 calc(var(--d)/var(--z)/-2);border-radius:50%;background:#fff;box-shadow:0 0 0 calc(var(--d)/var(--z)/8) #000;pointer-events:none}
+.dot.add,.dot.on{--d:16px}
+.dot.add{background:linear-gradient(#000,#000) center/60% calc(2px/var(--z)) no-repeat,linear-gradient(#000,#000) center/calc(2px/var(--z)) 60% no-repeat,#ffd21f;box-shadow:0 0 0 calc(1px/var(--z)) #000}
+.dot.on{background:#d6336c;box-shadow:0 0 0 calc(3px/var(--z)) #fff,0 0 0 calc(5px/var(--z)) #000}
+#view.pts #stage path,#view.aim #stage path{animation:none}
+.btn:disabled{opacity:.45;cursor:default}.btn:disabled:hover{border-color:var(--edge)}
+.steps{padding-left:22px;display:grid;gap:6px;max-width:68ch}
 .mask{position:absolute;background:#6d6878;border-radius:calc(4px/var(--z));pointer-events:none}
 #thumbs{scrollbar-width:thin;display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
 #thumbs:empty{display:none}
@@ -240,7 +247,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
  body:not(.test) .foot{bottom:calc(62px + env(safe-area-inset-bottom))}
  .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
  .sheet{margin:auto auto max(12px,env(safe-area-inset-bottom))}
- body.school{padding-bottom:0}
+ body.school{padding-bottom:0}body.school .foot{bottom:0}
 }
 @media(max-width:520px){
  main{padding-inline:12px}
@@ -510,11 +517,11 @@ function photos(d){const mv=moved(),own=d.photos.map(String).filter(k=>(mv[k]??d
 /* ---------- просмотр снимка ---------- */
 const tpl=$('#workTpl').firstElementChild;$('#workTpl').remove();
 const view=$('#view',tpl),stage=$('#stage',tpl),img=$('#img',tpl),svg=$('svg',stage),strip=$('#thumbs',tpl),side=$('.side',tpl),head=$('.head',tpl);
-let z=1,tx=0,ty=0,key=null,over={regs:[],masks:false,pin:null},onTap=null,onDraw=null,draft=null,focusOn=null;
+let z=1,tx=0,ty=0,key=null,over={regs:[],masks:false,pin:null},onTap=null,onDraw=null,draft=null,focusOn=null,ed=null,held=false;
 const nw=()=>img.naturalWidth||1,nh=()=>img.naturalHeight||1,fitZ=()=>Math.min(view.clientWidth/nw(),view.clientHeight/nh())||1;
 function apply(){const w=nw()*z,h=nh()*z,W=view.clientWidth,H=view.clientHeight;
  tx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,tx));ty=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,ty));
- stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty('--z',z)}
+ stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty('--z',z);if(over.dots&&over.z!==z)overlay()}
 function fit(){z=fitZ();apply()}
 function zoom(f,cx=view.clientWidth/2,cy=view.clientHeight/2){const n=Math.min(Math.max(8,fitZ()*4),Math.max(fitZ(),z*f));tx=cx-(cx-tx)*n/z;ty=cy-(cy-ty)*n/z;z=n;apply()}
 const ease=f=>{stage.classList.add('ease');f();setTimeout(()=>stage.classList.remove('ease'),470)};
@@ -525,13 +532,14 @@ const P=new Map();let dist=0,lastTap=0;
 const pos=e=>{const b=view.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},toImg=([x,y])=>[(x-tx)/z/nw(),(y-ty)/z/nh()];
 const clamp=v=>Math.max(0,Math.min(1,v));
 view.onpointerdown=e=>{if(e.target.closest('.tools'))return;view.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));
- if(P.size===1){dist=0;draft=onDraw?[toImg(pos(e)).map(clamp)]:null}else{draft=null;dist=99;overlay()}};
+ if(P.size===1){dist=0;draft=onDraw?[toImg(pos(e)).map(clamp)]:null;held=!!ed&&ed.down(pos(e),e.pointerType==='mouse'?12:24)}else{draft=null;dist=99;if(held){held=false;ed.up(false)}overlay()}};
 view.onpointermove=e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n=pos(e);
  if(P.size===2){const q=[...P].find(([k])=>k!==e.pointerId)[1],a=Math.hypot(o[0]-q[0],o[1]-q[1]),b=Math.hypot(n[0]-q[0],n[1]-q[1]);tx+=(n[0]-o[0])/2;ty+=(n[1]-o[1])/2;if(a)zoom(b/a,(n[0]+q[0])/2,(n[1]+q[1])/2)}
- else{dist+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(draft){const p=toImg(n).map(clamp),l=draft[draft.length-1];if(Math.hypot((p[0]-l[0])*nw()*z,(p[1]-l[1])*nh()*z)>5){draft.push(p);overlay()}}else if(!onDraw){tx+=n[0]-o[0];ty+=n[1]-o[1];apply()}}
+ else{dist+=Math.hypot(n[0]-o[0],n[1]-o[1]);if(draft){const p=toImg(n).map(clamp),l=draft[draft.length-1];if(Math.hypot((p[0]-l[0])*nw()*z,(p[1]-l[1])*nh()*z)>5){draft.push(p);overlay()}}else if(held){if(dist>=5)ed.move(n)}else if(!onDraw){tx+=n[0]-o[0];ty+=n[1]-o[1];apply()}}
  P.set(e.pointerId,n)};
 view.onpointerup=view.onpointercancel=e=>{if(!P.has(e.pointerId))return;const p=pos(e);P.delete(e.pointerId);
  if(draft){const d=draft;draft=null;overlay();if(e.type==='pointerup'&&d.length>4){const b=boxOf(d);if(b.w*nw()*z>10&&b.h*nh()*z>10)return onDraw({...b,pts:d.map(q=>q.map(v=>+v.toFixed(4)))})}}
+ if(held){held=false;return ed.up(e.type==='pointerup')}
  if(e.type!=='pointerup'||dist>=8)return;
  if(onTap)return onTap(toImg(p));
  const t=Date.now();if(t-lastTap<320){ease(()=>z>fitZ()*1.3?fit():zoom(3,...p));lastTap=0}else lastTap=t};
@@ -540,22 +548,29 @@ const bbox=L=>{const x=Math.min(...L.map(r=>r.x)),y=Math.min(...L.map(r=>r.y));r
 const pathOf=r=>r.pts?'M'+r.pts.map(p=>p.join(' ')).join('L')+'Z':r.e?`M${r.x} ${r.y+r.h/2}a${r.w/2} ${r.h/2} 0 1 0 ${r.w} 0a${r.w/2} ${r.h/2} 0 1 0 ${-r.w} 0Z`:`M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`;
 function inside(r,[x,y]){if(r.pts){let c=false;const p=r.pts;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c}
  return r.e?((x-r.x-r.w/2)/(r.w/2))**2+((y-r.y-r.h/2)/(r.h/2))**2<=1:x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h}
-function overlay(){$$('.mask,.pin',stage).forEach(e=>e.remove());svg.textContent='';const pc=v=>v*100+'%';
+const toView=([x,y])=>[x*nw()*z+tx,y*nh()*z+ty];
+/* где на контуре можно добавить точку: посередине сторон, на которых для неё есть место */
+const midsOf=L=>L.map((a,j)=>{const b=L[(j+1)%L.length],[c,d]=[toView(a),toView(b)];return Math.hypot(c[0]-d[0],c[1]-d[1])>=(matchMedia('(pointer:coarse)').matches?52:40)?[(a[0]+b[0])/2,(a[1]+b[1])/2]:null});
+function overlay(){$$('.mask,.pin,.dot',stage).forEach(e=>e.remove());svg.textContent='';const pc=v=>v*100+'%';
  const line=(d,c,w,o=1,dash)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.style.cssText=`stroke:${c};stroke-width:calc(${w}px/var(--z));opacity:${o}`;if(dash)p.style.strokeDasharray='calc(9px/var(--z)) calc(6px/var(--z))';svg.append(p)};
- for(const r of over.regs)if(r.k===key){const u=over.src&&r.src==='вид';line(pathOf(r),'#000',6,u?.45:.7);line(pathOf(r),'#ffd21f',3,1,u)}
+ for(const r of over.regs)if(r.k===key){const u=over.src&&r.src==='вид',far=over.sel&&r.id!==over.sel;line(pathOf(r),'#000',6,far?.35:u?.45:.7);line(pathOf(r),'#ffd21f',3,far?.6:1,u)}
  if(draft&&draft.length>1){const d='M'+draft.map(p=>p.join(' ')).join('L');line(d,'#000',6,.7);line(d,'#fff',3)}
  if(over.masks)for(const[x,y,w,h]of MASKS[key]||[]){const d=el('div',{className:'mask'});Object.assign(d.style,{left:pc(x),top:pc(y),width:pc(w),height:pc(h)});stage.append(d)}
- if(over.pin){const d=el('div',{className:'pin'});d.style.left=pc(over.pin[0]);d.style.top=pc(over.pin[1]);stage.append(d)}}
+ if(over.pin){const d=el('div',{className:'pin'});d.style.left=pc(over.pin[0]);d.style.top=pc(over.pin[1]);stage.append(d)}
+ if(over.dots){over.z=z;
+  // точек много и они рядом — кружки мельче, чтобы не закрывать снимок
+  const V=over.dots.map(toView),E=V.map((a,j)=>Math.hypot(a[0]-V[(j+1)%V.length][0],a[1]-V[(j+1)%V.length][1])).sort((a,b)=>a-b);over.d=Math.max(5,Math.min(16,E[E.length>>1]*.6));stage.style.setProperty('--d',over.d+'px');
+  const dot=(q,c)=>{if(!q)return;const d=el('div',{className:'dot '+c});d.style.left=pc(q[0]);d.style.top=pc(q[1]);stage.append(d)};midsOf(over.dots).forEach(q=>dot(q,'add'));over.dots.forEach((q,j)=>dot(q,j===over.at?'on':''))}}
 function show(k,o={}){over={regs:[],masks:false,pin:null,...o};focusOn=o.focus||null;
  const done=()=>{focusOn?focusReg(focusOn):fit();overlay()};
- if(k===key&&img.naturalWidth)done();else{key=k;img.removeAttribute('src');svg.textContent='';$$('.mask,.pin',stage).forEach(e=>e.remove());stage.classList.add('wait');img.onload=()=>{if(k===key){done();stage.classList.remove('wait')}};setImg(img,'i'+IDS[k],()=>k===key)}
+ if(k===key&&img.naturalWidth)done();else{key=k;img.removeAttribute('src');svg.textContent='';$$('.mask,.pin,.dot',stage).forEach(e=>e.remove());stage.classList.add('wait');img.onload=()=>{if(k===key){done();stage.classList.remove('wait')}};setImg(img,'i'+IDS[k],()=>k===key)}
  img.alt=o.alt||'Снимок препарата';
  $$('button',strip).forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
 new ResizeObserver(()=>{if(img.naturalWidth&&view.clientWidth)focusOn?focusReg(focusOn):fit()}).observe(view);
-const drawing=f=>{onDraw=f;view.classList.toggle('aim',!!f)};
+const drawing=f=>{onDraw=f;view.classList.toggle('aim',!!f)},editing=o=>{ed=o;held=false;view.classList.toggle('pts',!!o)};
 
 /* экран со снимком: кнопка «назад», заголовок, снимок, правая колонка */
-function work(title,{test=false,back=['На главную','home'],right=null,extra=null}={}){wide(true);onTap=null;drawing(null);draft=null;P.clear();keys={};if(!tpl.isConnected)app.replaceChildren(tpl);
+function work(title,{test=false,back=['На главную','home'],right=null,extra=null}={}){wide(true);onTap=null;drawing(null);editing(null);draft=null;P.clear();keys={};if(!tpl.isConnected)app.replaceChildren(tpl);
  document.body.classList.toggle('test',test);tpl.className='work'+(test?' test':'');strip.textContent='';side.textContent='';side.scrollTop=0;
  head.replaceChildren(el('div',{},backBtn(...back),extra||small(right)),el('h1',{textContent:title,tabIndex:-1}))}
 function fillStrip(ks,f){strip.replaceChildren(...(ks.length>1?ks:[]).map((k,i)=>{const b=el('button',{onclick:()=>f(k),'aria-label':i?'Крупный план '+i:'Общий вид'},thumb(k));b.dataset.k=k;return b}))}
@@ -761,13 +776,16 @@ const isDone=g=>g.regs.every(r=>r.ok);
 const unmarked=()=>UNSURE.filter(u=>!S.user.review['x'+u.p+'-'+u.i]&&!regions().some(r=>r.p===u.p&&r.i===u.i));
 function teacher(n,skip=[]){const G=groups(),left=G.filter(g=>!isDone(g)&&!skip.includes(g.id)),un=unmarked();
  if(!n){const per=[...groupBy(G,g=>g.p)],some=Object.keys(S.user.review).length||Object.keys(S.user.regions).length;
-  return page(backBtn('Настройки','more'),h1('Проверка разметки'),p('На снимках обведены структуры, которые студент должен найти. Посмотрите каждую и отметьте, верно ли обведено. Ответы сохраняются в этом браузере, можно прерваться и продолжить позже.'),
+  return page(backBtn('Настройки','more'),h1('Проверка разметки'),p('На снимках обведены структуры, которые студент должен найти. Посмотрите каждую и отметьте, верно ли обведено.'),
+   !canSave&&el('p',{className:'note',textContent:'Здесь ответы не сохранятся. Откройте сайт в обычном окне браузера, не в режиме инкогнито.'}),
    p(`Проверено ${G.filter(isDone).length} из ${G.length}.`),
    el('div',{className:'row'},left.length&&btn(some?'Продолжить проверку':'Начать проверку',()=>go('teacher/all'),'btn pri'),(some||!left.length)&&btn('Отправить результат',sendMarks,left.length?'btn':'btn pri')),
+   el('section',{},el('h2',{textContent:'Как сохраняются ответы'}),el('ol',{className:'steps'},...['Каждый ответ и каждая правка сохраняются сами, сразу. Можно закрыть сайт и продолжить в другой день.','Файл один на все препараты. После каждого препарата отправлять его не нужно.','Когда закончите, нажмите «Отправить результат». Телефон предложит, кому отправить файл, а на компьютере он появится в «Загрузках»: перешлите его тому, кто прислал вам этот сайт.'].map(t=>el('li',{textContent:t}))),
+    mut('Проверяйте на одном устройстве и в одном браузере: ответы хранятся только в нём. Перед перерывом дольше недели отправьте результат: браузер на iPhone может стереть данные сайта, который давно не открывали.')),
    un.length&&el('section',{},el('h2',{textContent:'Не удалось отметить: '+un.length}),mut('На фото нет подписей к этим структурам. Если видите их, обведите.'),el('div',{className:'rows'},un.map(u=>rowBtn(byN(u.p).items[u.i],byN(u.p).name+'. '+u.why,'Обвести',`edit/${u.p}/${u.i}`)))),
    el('section',{},el('h2',{textContent:'По препаратам'}),el('div',{className:'rows'},per.map(([k,g])=>rowBtn(k+'. '+byN(k).name,'',`${g.filter(isDone).length} из ${g.length}`,'teacher/'+k)))))}
  const mine=n==='all'?left:left.filter(g=>g.p===+n);
- if(!mine.length){page(h1(n==='all'?'Проверка закончена':'Этот препарат проверен'),n==='all'?p('Спасибо! Отправьте результат: файл с ответами нужно вернуть тому, кто прислал вам этот сайт.'):null,el('div',{className:'row'},n==='all'?btn('Отправить результат',sendMarks,'btn pri'):btn('Дальше по порядку',()=>go('teacher/all'),'btn pri'),btn('К списку',()=>go('teacher'))));return focusTitle()}
+ if(!mine.length){page(h1(n==='all'?'Проверка закончена':'Этот препарат проверен'),n==='all'?p('Спасибо! Отправьте результат: файл с ответами нужно вернуть тому, кто прислал вам этот сайт.'):p('Ответы сохранены. Отправлять их сейчас не нужно: файл будет один, когда проверите все препараты.'),el('div',{className:'row'},n==='all'?btn('Отправить результат',sendMarks,'btn pri'):btn('Дальше по порядку',()=>go('teacher/all'),'btn pri'),btn('К списку',()=>go('teacher'))));return focusTitle()}
  const g=mine[0],d=byN(g.p),next=(v)=>{if(v)S.user.review[g.id]=v;save();move(()=>{teacher(n,v?skip:[...skip,g.id]);scrollTo(0,0);focusTitle()})};
  work(g.name,{test:true,back:['К списку','teacher'],right:`осталось ${mine.length}`});
  const main=()=>{show(g.k,{src:true,regs:regions().filter(r=>r.p===g.p&&r.i===g.i&&r.k===g.k)});const from=[...new Set(g.regs.map(r=>r.src))];
@@ -775,14 +793,46 @@ function teacher(n,skip=[]){const G=groups(),left=G.filter(g=>!isDone(g)&&!skip.
   let on=false;const t=orig!==g.k&&IDS[orig]!=null&&btn('Показать исходное фото с подписью',()=>{on=!on;t.textContent=on?'Вернуться к разметке':'Показать исходное фото с подписью';on?show(orig):main()},'link');
   side.replaceChildren(...[el('p',{textContent:d.n+'. '+d.name}),mut(from.length>1&&from.includes('вид')?'Сплошная линия — по подписи на фото. Пунктир — подписи нет, обведено по виду ткани.':from.map(s=>SRC[s]).filter(Boolean).join(' ')),t,note,foot(el('b',{textContent:'Верно ли обведено?'}),frow(btn('Верно',()=>{g.regs.forEach(r=>setReg(r.id,{...r,ok:1}));next('ok')},'btn pri'),btn('Исправить',()=>fix(g.p,g.i,g.k,()=>next('fixed'),main)),btn('Пропустить',()=>next())))].filter(Boolean))};
  main()}
-/* правка областей: обвести пальцем — добавить, нажать на область — убрать */
+/* ---------- правка контура по точкам ---------- */
+/* овал и прямоугольник становятся точками; овал чуть шире, чтобы площадь не уменьшилась */
+const ptsOf=r=>r.pts||(r.e?Array.from({length:8},(_,j)=>[r.x+r.w/2+Math.cos(j*Math.PI/4)*r.w*.527,r.y+r.h/2+Math.sin(j*Math.PI/4)*r.h*.527].map(clamp)):[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]]);
+const segDist=(q,a,c)=>{const x=c[0]-a[0],y=c[1]-a[1],l=x*x+y*y,t=l?Math.max(0,Math.min(1,((q[0]-a[0])*x+(q[1]-a[1])*y)/l)):0;return Math.hypot(q[0]-a[0]-t*x,q[1]-a[1]-t*y)};
+/* убрать точки, без которых контур почти не меняется: отклонение до доли f от средней толщины области, иначе портятся тонкие полоски */
+function thin(L,f=.08){if(L.length<5)return L;const Q=L.map(q=>[q[0]*nw(),q[1]*nh()]),b=boxOf(Q),keep=new Set(),n=L.length,sum=g=>Q.reduce((a,q,k)=>a+g(q,Q[(k+1)%n]),0),
+  tol=Math.min(Math.max(b.w,b.h)*.015,f*Math.abs(sum((q,c)=>q[0]*c[1]-c[0]*q[1]))/(sum((q,c)=>Math.hypot(q[0]-c[0],q[1]-c[1]))||1));
+ const cut=(i,j)=>{keep.add(i%n);keep.add(j%n);let m=-1,d=tol;for(let k=i+1;k<j;k++){const o=segDist(Q[k],Q[i],Q[j%n]);if(o>d){d=o;m=k}}if(m>0){cut(i,m);cut(m,j)}};
+ let far=1;Q.forEach((q,k)=>{if(Math.hypot(q[0]-Q[0][0],q[1]-Q[0][1])>Math.hypot(Q[far][0]-Q[0][0],Q[far][1]-Q[0][1]))far=k});cut(0,far);cut(far,n);
+ const out=L.filter((_,k)=>keep.has(k));return out.length>2?out:L}
 function fix(pn,i,k,done,cancel){const mine=()=>regions().filter(r=>r.p===pn&&r.i===i&&r.k===k),before=JSON.stringify(S.user.regions),undo=[];
  const bar=el('div',{className:'col'});side.replaceChildren(bar);
- const set=(id,r)=>{undo.push([id,S.user.regions[id]]);setReg(id,r);draw()};
- const draw=()=>{over={regs:mine(),masks:false,pin:null};overlay();bar.replaceChildren(...[p('Обведите структуру пальцем или мышью — появится новая область. Чтобы убрать область, нажмите на неё.'),mut('Увеличить снимок: двумя пальцами или колесом.'),undo.length&&btn('Отменить последнее',()=>{const[id,r]=undo.pop();r===undefined?delete S.user.regions[id]:S.user.regions[id]=r;save();draw()},'link'),
-   foot(frow(btn('Готово',()=>{onTap=null;drawing(null);mine().forEach(r=>setReg(r.id,{...r,ok:1}));done()},'btn pri'),cancel&&btn('Отмена',()=>{S.user.regions=JSON.parse(before);save();onTap=null;drawing(null);cancel()})))].filter(Boolean))};
- drawing(b=>set('u'+Date.now().toString(36),{...b,k,p:pn,i,ok:1}));
- onTap=pt=>{const r=mine().filter(r=>inside(r,pt)).sort((a,b)=>a.w*a.h-b.w*b.h)[0];if(r)set(r.id,null)};draw()}
+ let sel=null,L=[],at=-1,grab=null; // выбранная область, её точки, выбранная точка, что тянут
+ const set=(id,r)=>{undo.push([id,S.user.regions[id]]);setReg(id,r)};
+ const keepPts=()=>{const{e,...r}=mine().find(r=>r.id===sel);L=L.map(q=>q.map(v=>+v.toFixed(4)));set(sel,{...r,...boxOf(L),pts:L});draw()};
+ const paint=()=>{over={regs:mine().map(r=>r.id===sel?{...r,pts:L}:r),masks:false,pin:null,sel,dots:sel&&L,at};overlay()};
+ const pick=id=>{const r=mine().find(r=>r.id===id);sel=r?id:null;L=r?ptsOf(r):[];at=-1;draw();if(!r)return;
+  const size=()=>Math.max(r.w*nw(),r.h*nh())*z;if(size()<140)ease(()=>{focusReg(r);if(size()<140)zoom(140/size())})};
+ const drop=()=>{if(at<0)return;if(L.length<4)return say('Нужно хотя бы три точки. Чтобы убрать область целиком, нажмите «Удалить область».');L=L.filter((_,j)=>j!==at);at=-1;keepPts()};
+ const leave=()=>{onTap=null;drawing(null);editing(null);keys={}};
+ const back=()=>{const[id,r]=undo.pop();r===undefined?delete S.user.regions[id]:S.user.regions[id]=r;save();const x=mine().find(r=>r.id===sel);sel=x?sel:null;L=x?ptsOf(x):[];at=-1;draw()};
+ const tool={
+  down(q,rad){grab=null;if(!sel)return false;rad=Math.min(rad,over.d*1.5);const near=A=>A.reduce((b,x,j)=>{if(!x)return b;const s=toView(x),d=Math.hypot(s[0]-q[0],s[1]-q[1]);return d<b.d?{j,d}:b},{j:-1,d:rad});
+   const M=midsOf(L),a=near(L),m=near(M),add=m.d<a.d;if(a.j<0&&!add)return false;grab={add,j:add?m.j:a.j,from:q,was:L,org:add?M[m.j]:L[a.j]};return true},
+  put(){L=[...grab.was.slice(0,grab.j+1),grab.org,...grab.was.slice(grab.j+1)];at=grab.j+1},
+  move(q){if(!grab.go){grab.go=true;grab.add?tool.put():at=grab.j}L=L.slice();L[at]=[grab.org[0]+(q[0]-grab.from[0])/z/nw(),grab.org[1]+(q[1]-grab.from[1])/z/nh()].map(clamp);paint()},
+  up(ok){const g=grab;grab=null;if(!ok){L=g.was;at=-1;return draw()}if(g.go)return keepPts();if(g.add){grab=g;tool.put();grab=null;return keepPts()}at=at===g.j?-1:g.j;draw()}};
+ const sketch=()=>{sel=null;L=[];at=-1;onTap=null;keys={};editing(null);paint();
+  drawing(b=>{const id='u'+Date.now().toString(36),q=thin(b.pts);set(id,{...boxOf(q),pts:q,k,p:pn,i,ok:1});edit();pick(id)});
+  bar.replaceChildren(p('Обведите структуру пальцем или мышью одной линией. Потом контур можно поправить по точкам.'),mut('Увеличить снимок: двумя пальцами или колесом.'),foot(frow(btn('Не обводить',()=>{if(!mine().length&&cancel){leave();return cancel()}edit();draw()}))))};
+ const edit=()=>{drawing(null);editing(tool);keys={Delete:drop,Backspace:drop,Escape:()=>{at=-1;draw()}};
+  onTap=pt=>{const q=toView(pt),A=mine(),far=r=>{const V=ptsOf(r).map(toView);return Math.min(...V.map((s,j)=>segDist(q,s,V[(j+1)%V.length])))};
+   const r=A.filter(r=>inside(r,pt)).sort((a,b)=>a.w*a.h-b.w*b.h)[0]||A.filter(r=>far(r)<20).sort((a,b)=>far(a)-far(b))[0];if(r&&r.id!==sel)pick(r.id);else if(at>=0){at=-1;draw()}}};
+ const draw=()=>{paint();const few=sel&&L.length>20&&[.05,.08,.12,.2].map(f=>thin(L,f)).find(q=>q.length<L.length*.8);
+  bar.replaceChildren(...[p(sel?'Потяните белую точку, чтобы подвинуть край. Жёлтый плюс добавляет точку. Чтобы убрать точку, нажмите на неё, а потом на «Убрать точку».':mine().length?'Нажмите на область, которую нужно поправить.':'Областей больше нет. Обведите структуру заново или нажмите «Готово».'),
+   sel&&el('div',{className:'row'},el('button',{className:'btn',textContent:'Убрать точку',disabled:at<0,onclick:drop}),few&&btn(`Меньше точек: ${few.length} вместо ${L.length}`,()=>{L=few;at=-1;keepPts()}),btn('Удалить область',()=>{const id=sel;set(id,null);pick(null)})),
+   el('div',{className:'row'},btn('Новая область',sketch),undo.length&&btn('Отменить последнее',back)),
+   mut('Увеличить снимок: двумя пальцами или колесом. Сдвинуть: потяните его мимо точек.'),
+   foot(frow(btn('Готово',()=>{leave();mine().forEach(r=>setReg(r.id,{...r,ok:1}));done()},'btn pri'),cancel&&btn('Отмена',()=>{S.user.regions=JSON.parse(before);save();leave();cancel()})))].filter(Boolean))};
+ const all=mine();if(!all.length)return sketch();edit();pick(all.length===1?all[0].id:null)}
 function marksFile(){return{regions:{...BASE.regions,...S.user.regions},hidden:hidden(),moved:moved(),notes:{...BASE.notes,...S.user.notes},review:S.user.review,comments:S.user.comments}}
 async function saveFile(name,o,title){const f=new File([JSON.stringify(o,null,1)],name,{type:'application/json'});
  if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e.name==='AbortError')return true}}
@@ -802,7 +852,7 @@ function edit(n=1,item=0){const d=byN(n)||D[0];n=d.n;work('Исправить п
   const mv=d.photos.map(String).concat(Object.keys(moved())).includes(k)&&k!==mainKey(d)&&el('select',{'aria-label':'Перенести фото'},el('option',{value:'',textContent:'Фото от другого препарата? Выберите какого'}),...D.filter(x=>x.n!==n).map(x=>el('option',{value:x.n,textContent:x.n+'. '+x.name})));
   if(mv)mv.onchange=()=>{S.user.moved={...moved(),[k]:+mv.value};save();edit(n,i)};
   const note=el('input',{type:'text',placeholder:'Видна только вам, на странице препарата',value:noteOf(n),'aria-label':'Заметка'});note.oninput=()=>{S.user.notes[n]=note.value;save()};
-  side.replaceChildren(...[pick,part('Структура',el('div',{style:'display:grid;gap:8px'},sel,mut('Выберите снимок под картинкой, затем нажмите «Обвести».'),btn('Обвести на этом снимке',()=>fix(n,i,k,draw,draw),'btn pri'))),
+  side.replaceChildren(...[pick,part('Структура',el('div',{style:'display:grid;gap:8px'},sel,mut('Выберите снимок под картинкой, затем нажмите кнопку.'),btn(over.regs.length?'Поправить обводку':'Обвести на этом снимке',()=>fix(n,i,k,draw,draw),'btn pri'))),
    part('Заметка',note),mv&&part('Это фото',el('div',{style:'display:grid;gap:8px'},mv,btn('Убрать фото из препарата',()=>{S.user.hidden=[...hidden(),k];save();edit(n,i)}))),hidden().length&&btn('Вернуть убранные фото',()=>{S.user.hidden=[];save();edit(n,i)},'link'),
    part('Файл разметки',el('div',{className:'row'},btn('Сохранить',sendMarks),btn('Загрузить',()=>pickFile(loadMarks))))].filter(Boolean))};
  fillStrip(extra(),x=>{k=x;draw()});draw()}
@@ -886,7 +936,7 @@ function loadMarks(o){if(!o.regions)throw 0;const old=Object.values(o.regions).s
 function loadProgress(o){if(!o.cards&&!o.stats)throw 0;const n=upgrade(normal(o));for(const id in n.cards)if(!S.cards[id]||n.cards[id].t>=S.cards[id].t)S.cards[id]=n.cards[id];if(n.stats.all>S.stats.all)S.stats=n.stats;S.user.regions={...n.user.regions,...S.user.regions};S.user.notes={...n.user.notes,...S.user.notes};S.mine={...n.mine,...S.mine};S.read={...n.read,...S.read};delete S.other;loadOther(o.other);S.opt.drafts??=n.opt.drafts;S.opt.plan??=n.opt.plan;save();say('Прогресс загружен.')}
 
 /* ---------- переходы и клавиши ---------- */
-function route(){const[a,b,c,d]=decodeURIComponent(location.hash.slice(2)).split('/');keys={};onTap=null;drawing(null);fab(null);document.body.classList.remove('test');
+function route(){const[a,b,c,d]=decodeURIComponent(location.hash.slice(2)).split('/');keys={};onTap=null;drawing(null);editing(null);fab(null);document.body.classList.remove('test');
  const common=WEB&&['','more','phone','reset','teacher','edit',undefined].includes(a);document.body.classList.toggle('school',common);document.title=common?'Львиная школа':'Львиная школа — Патанатомия';
  ({'':WEB?school:home,home,rep:()=>rep(b),again:()=>repeat(b,true),more,reset,list,p:()=>study(+b),quiz,recall:()=>recall(b),repeat:()=>repeat(b),drill:()=>drill(b),find:()=>find(b),phone,teacher:()=>teacher(b),edit:()=>edit(+b||1,+c||0),exam,q:()=>examQ(b),k:()=>b?kPage(b,c,d):kList()}[a]||home)();
  const sec={'':'home',home:'home',rep:'home',k:'home',list:'list',p:'list',exam:'exam',q:'exam'}[a||''];$$('.nav button').forEach(x=>x.dataset.go===sec?x.setAttribute('aria-current','page'):x.removeAttribute('aria-current'));
