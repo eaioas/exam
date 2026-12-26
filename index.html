@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-pMwayqbXEaTHPvnK8Wma8VugneNJs8cxjKi9JUuT7Is='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-PIKrkna1A37rXaUlDbinjXge+fwNI14+HQv+7eFdihY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121016" media="(prefers-color-scheme:dark)">
 <title>Львиная школа — Патанатомия</title>
@@ -870,9 +870,12 @@ function fix(pn,i,k,done,cancel){const mine=()=>regions().filter(r=>r.p===pn&&r.
   put(){L=[...grab.was.slice(0,grab.j+1),grab.org,...grab.was.slice(grab.j+1)];at=grab.j+1},
   move(q){if(!grab.go){grab.go=true;grab.add?tool.put():at=grab.j}L=L.slice();L[at]=[grab.org[0]+(q[0]-grab.from[0])/z/nw(),grab.org[1]+(q[1]-grab.from[1])/z/nh()].map(clamp);paint()},
   up(ok){const g=grab;grab=null;if(!ok){L=g.was;at=-1;return draw()}if(g.go)return keepPts();if(g.add){grab=g;tool.put();grab=null;return keepPts()}at=at===g.j?-1:g.j;draw()}};
- const sketch=()=>{sel=null;L=[];at=-1;onTap=null;keys={};editing(null);paint();
-  drawing(b=>{const id='u'+Date.now().toString(36),q=thin(b.pts);set(id,{...boxOf(q),pts:q,k,p:pn,i,ok:1});edit();pick(id)});
-  bar.replaceChildren(p('Обведите структуру пальцем или мышью одной линией. Потом контур можно поправить по точкам.'),mut('Увеличить снимок: двумя пальцами или колесом.'),foot(frow(btn('Не обводить',()=>{if(!mine().length&&cancel){leave();return cancel()}edit();draw()}))))};
+ const sketch=()=>{sel=null;L=[];at=-1;keys={};editing(null);paint();
+  const put=q=>{const id='u'+Date.now().toString(36);set(id,{...boxOf(q),pts:q,k,p:pn,i,ok:1});edit();pick(id)};
+  drawing(b=>put(thin(b.pts)));
+  // нажатие вместо линии: готовый шестиугольник, 150 px на экране при любом увеличении
+  onTap=pt=>{const c=pt.map(clamp);put(Array.from({length:6},(_,j)=>[c[0]+Math.cos(j*Math.PI/3)*75/z/nw(),c[1]+Math.sin(j*Math.PI/3)*75/z/nh()].map(v=>+clamp(v).toFixed(4))))};
+  bar.replaceChildren(p('Обведите структуру пальцем или мышью одной линией. Или просто нажмите на неё: появится готовый контур, его можно растянуть за точки.'),mut('Увеличить снимок: двумя пальцами или колесом.'),foot(frow(btn('Не обводить',()=>{if(!mine().length&&cancel){leave();return cancel()}edit();draw()}))))};
  const edit=()=>{drawing(null);editing(tool);keys={Delete:drop,Backspace:drop,Escape:()=>{at=-1;draw()}};
   onTap=pt=>{const q=toView(pt),A=mine(),far=r=>{const V=ptsOf(r).map(toView);return Math.min(...V.map((s,j)=>segDist(q,s,V[(j+1)%V.length])))};
    const r=A.filter(r=>inside(r,pt)).sort((a,b)=>a.w*a.h-b.w*b.h)[0]||A.filter(r=>far(r)<20).sort((a,b)=>far(a)-far(b))[0];if(r&&r.id!==sel)pick(r.id);else if(at>=0){at=-1;draw()}}};
