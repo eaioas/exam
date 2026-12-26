@@ -240,6 +240,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
 @media(max-width:899px){
  body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
  body.test{padding-bottom:0}body.test .nav{display:none}
+ .opts.done .opt:not(.ok):not(.bad){display:none} /* макропрепараты: после ответа место нужно объяснению */
  .nav{position:fixed;z-index:10;left:0;right:0;bottom:0;padding:4px 6px max(4px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
  .nav button{flex:1;flex-direction:column;justify-content:center;gap:2px;min-height:54px;padding:0 4px;font-size:13px}
  .nav button[aria-current=page]{background:none}
@@ -255,6 +256,7 @@ dialog .in{padding:20px;display:grid;gap:14px}
  .today{grid-template-columns:minmax(0,1fr);min-height:0}.today .shot{display:none}.today>div{padding:16px 18px}.today .row{width:100%}.today .row .btn{flex:1 1 40%;padding-inline:8px}
  .subjects{grid-template-columns:minmax(0,1fr);gap:10px}.subject{padding:14px 18px}.lion{left:auto;right:-26px;top:-34px;width:190px}.hero.big{padding:74px 0 58px}.hero.big .lion{right:auto;width:236px}.subject .val:empty{display:none}.marks .mk{padding:13px 14px}
  .test #view{height:37vh;height:37dvh}
+ .test #thumbs img{height:44px}.test #thumbs{padding:6px 2px 0}
  .seg button{padding:0 10px}
 }
 /* движение. Страница меняется целиком: старая гаснет, новая проявляется с небольшим сдвигом. Меню и «Проверить себя» стоят на месте.
