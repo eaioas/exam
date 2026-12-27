@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-7m8mpfJFWnodR/8Q1gYpznVMm+HEn8rv5HgFJqTraUA='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-KSVrCV+IbmSZdFPb5F30P43EXG+j+5qa09c9iFLAYpU='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121016" media="(prefers-color-scheme:dark)">
 <title>Львиная школа — Патанатомия</title>
@@ -582,9 +582,11 @@ const tpl=$('#workTpl').firstElementChild;$('#workTpl').remove();
 const view=$('#view',tpl),stage=$('#stage',tpl),img=$('#img',tpl),svg=$('svg',stage),strip=$('#thumbs',tpl),side=$('.side',tpl),head=$('.head',tpl);
 let z=1,tx=0,ty=0,key=null,over={regs:[],masks:false,pin:null},onTap=null,onDraw=null,draft=null,focusOn=null,ed=null,held=false;
 const nw=()=>img.naturalWidth||1,nh=()=>img.naturalHeight||1,fitZ=()=>Math.min(view.clientWidth/nw(),view.clientHeight/nh())||1;
+/* мелких мест много — линия тоньше, пока снимок не приближен: иначе она закрывает сами структуры */
+const lineW=()=>stage.style.setProperty('--w',over.mid?Math.max(.35,Math.min(1,over.mid*z/30)):1);
 function apply(){const w=nw()*z,h=nh()*z,W=view.clientWidth,H=view.clientHeight;
  tx=w<=W?(W-w)/2:Math.min(0,Math.max(W-w,tx));ty=h<=H?(H-h)/2:Math.min(0,Math.max(H-h,ty));
- stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty('--z',z);if(over.dots&&over.z!==z)overlay();later()}
+ stage.style.transform=`translate(${tx}px,${ty}px) scale(${z})`;stage.style.setProperty('--z',z);lineW();if(over.dots&&over.z!==z)overlay();later()}
 /* ---------- чёткое приближение, как в микроскопе ----------
    Общий вид — одна картинка. При приближении поверх неё ложатся куски из исходника, только те, что видны.
    Нет связи или телефон их не открывает — остаётся общий вид. */
@@ -637,9 +639,10 @@ function inside(r,[x,y]){if(r.pts)return inRing(r.pts,x,y)&&!(r.holes||[]).some(
 const toView=([x,y])=>[x*nw()*z+tx,y*nh()*z+ty];
 /* где на контуре можно добавить точку: посередине сторон, на которых для неё есть место */
 const midsOf=L=>L.map((a,j)=>{const b=L[(j+1)%L.length],[c,d]=[toView(a),toView(b)];return Math.hypot(c[0]-d[0],c[1]-d[1])>=(matchMedia('(pointer:coarse)').matches?52:40)?[(a[0]+b[0])/2,(a[1]+b[1])/2]:null});
-function overlay(){$$('.mask,.pin,.dot',stage).forEach(e=>e.remove());svg.textContent='';const pc=v=>v*100+'%';
- const line=(d,c,w,o=1,dash)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.style.cssText=`stroke:${c};stroke-width:calc(${w}px/var(--z));opacity:${o}`;if(dash)p.style.strokeDasharray='calc(9px/var(--z)) calc(6px/var(--z))';svg.append(p)};
- if(!over.sel){for(const u of [false,true]){const d=over.regs.filter(r=>r.k===key&&(!!over.src&&r.src==='вид')===u).map(pathOf).join('');const N=over.regs.length,w=N>150?.5:N>40?.7:1;if(d){line(d,'#000',6*w,u?.45:.7);line(d,'#ffd21f',3*w,1,u)}}}
+function overlay(){$$('.mask,.pin,.dot',stage).forEach(e=>e.remove());svg.textContent='';
+ const S_=over.sel?[]:over.regs.filter(r=>r.k===key).map(r=>Math.max(r.w*nw(),r.h*nh())).sort((a,b)=>a-b);over.mid=S_.length>40?S_[S_.length>>1]:0;lineW();const pc=v=>v*100+'%';
+ const line=(d,c,w,o=1,dash)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.style.cssText=`stroke:${c};stroke-width:calc(${w}px*var(--w,1)/var(--z));opacity:${o}`;if(dash)p.style.strokeDasharray='calc(9px/var(--z)) calc(6px/var(--z))';svg.append(p)};
+ if(!over.sel){for(const u of [false,true]){const d=over.regs.filter(r=>r.k===key&&(!!over.src&&r.src==='вид')===u).map(pathOf).join('');if(d){line(d,'#000',6,u?.45:.7);line(d,'#ffd21f',3,1,u)}}}
  else for(const r of over.regs)if(r.k===key){const u=over.src&&r.src==='вид',far=over.sel&&r.id!==over.sel;line(pathOf(r),'#000',6,far?.35:u?.45:.7);line(pathOf(r),'#ffd21f',3,far?.6:1,u)}
  if(draft&&draft.length>1){const d='M'+draft.map(p=>p.join(' ')).join('L');line(d,'#000',6,.7);line(d,'#fff',3)}
  if(over.masks)for(const[x,y,w,h]of MASKS[key]||[]){const d=el('div',{className:'mask'});Object.assign(d.style,{left:pc(x),top:pc(y),width:pc(w),height:pc(h)});stage.append(d)}
@@ -773,9 +776,12 @@ function list(){wide(false);const g=el('div',{className:'grid'}),seg=el('div',{c
 const part=(t,b)=>b&&el('section',{},el('h2',{textContent:t}),typeof b==='string'?p(b):b);
 const ul=a=>el('ul',{},...a.map(t=>el('li',{textContent:t})));
 const ksOf=L=>[...new Set(L.map(r=>r.k))];
+/* сначала основной снимок, потом крупные. Если на основном даже самое большое место мельче 5 % экрана, структуру там не разглядеть: он идёт последним */
+function snaps(d,L){const m=mainKey(d),rest=ksOf(L).filter(k=>k!==m),M=L.filter(r=>r.k===m);if(!M.length)return rest;
+ const b=bbox(M),big=Math.max(...M.map(r=>Math.max(r.w,r.h)))/Math.min(1,Math.max(b.w,b.h)*2.2);return big<.05?[...rest,m]:[m,...rest]}
 /* список структур: нажатие обводит структуру на снимке, повторное — показывает следующий снимок или убирает обводку */
 function structs(d,main){const box=el('div',{className:'structs'}),R=regions().filter(r=>r.p===d.n);
- d.items.forEach((t,i)=>{const L=R.filter(r=>r.i===i),K=ksOf(L);const u=UNSURE.find(u=>u.p===d.n&&u.i===i),shaky=L.some(r=>!r.ok&&!r.ai);if(!L.length)return box.append(u?.say?el('div',{className:'say'},el('span',{textContent:t}),mut(u.say)):p(t+' — на снимках не отмечено'));
+ d.items.forEach((t,i)=>{const L=R.filter(r=>r.i===i),K=snaps(d,L);const u=UNSURE.find(u=>u.p===d.n&&u.i===i),shaky=L.some(r=>!r.ok&&!r.ai);if(!L.length)return box.append(u?.say?el('div',{className:'say'},el('span',{textContent:t}),mut(u.say)):p(t+' — на снимках не отмечено'));
   let j=0;const tip=el('span',{textContent:'Показать'}),b=el('button',{className:'s','aria-pressed':false},el('span',{textContent:t}),tip);
   b.off=()=>{j=0;b.setAttribute('aria-pressed',false);tip.textContent='Показать'};
   b.onclick=()=>{if(j>=K.length){b.off();return show(main())}$$('.s',box).forEach(x=>x!==b&&x.off());b.setAttribute('aria-pressed',true);const rs=L.filter(r=>r.k===K[j]);show(K[j],{regs:rs,focus:bbox(rs)});j++;tip.textContent=j<K.length?'Другой снимок':'Скрыть'};box.append(b);if(L.some(r=>r.part))box.append(el('p',{className:'part',textContent:'На общем виде отмечены не все места.'}));if(shaky)box.append(el('p',{className:'shaky',textContent:'ИИ не уверен. '+(DOUBT?.[d.n+'-'+i]||'')}))});
