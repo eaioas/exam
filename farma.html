@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-c376jgyrJbYmkZkvLS+Yxq8H/xTtEndyXXfAbMCnxks='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-rByfGciZMsgNe/iFmCiLIM3hXVMtqFTxbq029ep7Rg8=' 'sha256-nHK3382N8gXne3XsXN13jXWG8LlZckBvtUfe6Lk1B4U='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f9" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#121016" media="(prefers-color-scheme:dark)">
 <title>Львиная школа — Фармакология</title>
@@ -47,9 +47,11 @@ main{max-width:932px;margin:0 auto;padding:8px 16px max(24px,env(safe-area-inset
 .seg{justify-self:start;display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:3px}
 .seg button{min-height:42px;border:0;background:none;padding:0 14px;border-radius:9px;font-size:15px;color:var(--muted)}
 .seg button[aria-pressed=true]{background:var(--surface);color:var(--ink);font-weight:600}
-input[type=search],input[type=text],input[type=date],select{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background-color:var(--surface);color:var(--ink)}
+input[type=search],input[type=text],input[type=date],select,textarea{width:100%;min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background-color:var(--surface);color:var(--ink)}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:260px}
-.field{display:grid;gap:6px;font-weight:600}.field input{font-weight:400}
+.field{display:grid;gap:6px;font-weight:600}.field input,.field select,.field textarea,.field p{font-weight:400}
+textarea{font:inherit;padding:11px 14px;line-height:1.4;resize:vertical}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .note{padding:10px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:15px}
 
 /* главная */
@@ -483,6 +485,51 @@ const subMarks=(k,s)=>[...Object.values(s.mine),...okIds(k,s).filter(id=>id[0]!=
 /* возврат кнопкой «назад» показывает страницу из памяти: прогресс и настройки могли измениться на другой */
 addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
+/* ---------- файлы ---------- */
+async function saveFile(name,o,title){const f=new File([JSON.stringify(o,null,1)],name,{type:'application/json'});
+ if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title});return true}catch(e){if(e.name==='AbortError')return true}}
+ download(name,o);return false}
+function download(name,o){const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'})),download:name});document.body.append(a);a.click();a.remove()}
+
+/* ---------- сообщение об ошибке ---------- */
+/* Сервера нет. Форма собирает обычный текст и открывает чат в Telegram, отправляет его сам человек.
+   Написанное на сайте не хранится и никому, кроме автора сообщения, не показывается, поэтому вставить через него программу некуда. */
+const TG='eaioas',OOPS_LINK=3900,OOPS_CHAT=3900; // по ссылке t.me проходит около 4000 знаков, русская буква занимает шесть
+/* убрать управляющие и невидимые знаки, переворот строки, длинные пустоты; длина — в знаках */
+const cleanText=(t,n)=>[...String(t).normalize('NFC').replace(/\r\n?/g,'\n').replace(/\t/g,' ').replace(/[\p{Cc}\p{Cf}\p{Cs}\p{Co}\p{Cn}\u2028\u2029]/gu,c=>c==='\n'?c:'').replace(/[^\S\n]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim()].slice(0,n).join('');
+const oneLine=(t,n)=>cleanText(t,n).replace(/\n+/g,' ');
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){return false}}
+/* подпись и кнопка под содержимым страницы; get() отдаёт {where, what, pick, fix} в момент нажатия */
+const oops=get=>el('button',{className:'link',type:'button',textContent:'Ошибка?',title:'Сообщить об ошибке',onclick:()=>oopsForm(get())});
+const oopsRow=(get,note)=>el('div',{className:'oops'},note&&mut(note),oops(get));
+/* c.where — место словами, c.id — номер задачи для автора сайта, c.what — [[значение, подпись]], c.fix(значение, прежняя правка, готово) — исправить контур. d — уже введённое */
+function oopsForm(c,d={}){const id=x=>'oops-'+x,at='#/'+decodeURIComponent(location.hash.slice(2)).slice(0,80);let fx=d.fx||null;
+ const w=c.what&&el('select',{id:id('w')},c.what.map(([v,t])=>el('option',{value:v,textContent:t}))),t=el('textarea',{id:id('t'),rows:4,maxLength:1000}),n=el('input',{id:id('n'),type:'text',maxLength:60,autocomplete:'name'});
+ if(w)w.value=d.w??c.pick??c.what[0][0];t.value=d.t||'';n.value=d.n||'';
+ const lab=(x,s)=>{const l=el('label',{textContent:s});l.htmlFor=x.id;return el('div',{className:'field'},l,x)};
+ const what=()=>w?w.selectedOptions[0].textContent:'',place=()=>c.where+(what()?', '+what():'')+(c.id?' ['+c.id+']':'');
+ const text=code=>['Ошибка на сайте «Львиная школа»','Где: '+oneLine(place(),300),'Страница: '+at,cleanText(t.value,1000)&&'Что не так: '+cleanText(t.value,1000),oneLine(n.value,60)&&'Имя: '+oneLine(n.value,60),fx&&(code?'Правка контура, не менять:\n'+fx.code:'Правка контура в файле.')].filter(Boolean).join('\n');
+ const file=()=>({v:1,where:oneLine(place(),300),page:at,text:cleanText(t.value,1000),name:oneLine(n.value,60),code:fx?fx.code:''}),fname='oshibka-'+dayKey(Date.now())+'.json';
+ const chat='https://t.me/'+TG,link=()=>chat+'?text='+encodeURIComponent(text(true)),mode=()=>link().length<=OOPS_LINK?'link':text(true).length<=OOPS_CHAT?'copy':'file';
+ const err=el('p',{className:'note hide',role:'alert'}),after=el('div',{className:'field soft hide',role:'status'}),fixBox=el('div',{className:'field'}),dlg=el('dialog',{className:'sheet','aria-label':'Сообщить об ошибке'});
+ const warn=s=>{err.textContent=s;err.classList.toggle('hide',!s)},tell=(s,...b)=>{after.classList.remove('hide');after.replaceChildren(p(s),el('div',{className:'row'},...b));after.scrollIntoView({block:'nearest'})};
+ const copyB=()=>btn('Скопировать текст',async e=>{const b=e.currentTarget;if(await copyText(text(true)))b.textContent='Скопировано';else{const x=el('textarea',{rows:5,readOnly:true,'aria-label':'Текст сообщения'});x.value=text(true);b.replaceWith(x);x.focus();x.select()}}),fileB=()=>btn('Сохранить файл',()=>download(fname,file()));
+ const send=el('a',{className:'btn pri',target:'_blank',rel:'noopener noreferrer',textContent:'Отправить в Telegram'});
+ send.onclick=async e=>{const m=mode();if(!cleanText(t.value,1000)&&!fx){e.preventDefault();warn(c.fix?'Напишите, что не так, или исправьте контур.':'Напишите, что не так.');return t.focus()}
+  warn('');send.href=m==='link'?link():chat;
+  if(m==='link')return tell('Должен открыться Telegram, чат с @'+TG+'. Сообщение там уже набрано, нажмите «Отправить». Если чат пустой или не открылся, скопируйте текст.',copyB(),fileB());
+  if(m==='copy'){copyText(text(true));return tell('Сообщение длинное, поэтому текст скопирован. Вставьте его в чат с @'+TG+' и отправьте.',copyB(),fileB())}
+  const f=new File([JSON.stringify(file(),null,1)],fname,{type:'application/json'});
+  if(navigator.maxTouchPoints&&navigator.canShare?.({files:[f]})){e.preventDefault();try{await navigator.share({files:[f],title:'Ошибка на сайте'})}catch(x){}return tell('Правка большая, поэтому отправляется файлом. Выберите Telegram и чат с @'+TG+'.',fileB())}
+  download(fname,file());tell('Правка большая, поэтому сохранена файлом '+fname+'. Прикрепите его в чате с @'+TG+'.',fileB())};
+ const state=()=>({w:w?.value,t:t.value,n:n.value,fx});
+ const drawFix=()=>{if(!c.fix)return;const on=w.value!=='';w.disabled=!!fx;fixBox.classList.toggle('hide',!on&&!fx);
+  const go_=()=>{const s=state();dlg.close();c.fix(s.w,fx,r=>oopsForm(c,{...s,fx:r}))};
+  fixBox.replaceChildren(...(fx?[p(fx.info),el('div',{className:'row'},btn('Править дальше',go_),btn('Убрать правку',()=>{fx=null;drawFix()}))]:[el('div',{className:'row'},btn('Исправить контур на снимке',go_))]))};
+ if(w)w.onchange=drawFix;drawFix();
+ dlg.append(el('div',{className:'in'},el('h2',{textContent:'Сообщить об ошибке'}),mut(c.where),w&&lab(w,'Где ошибка'),lab(t,'Что не так'),c.fix&&fixBox,lab(n,'Как вас зовут (по желанию)'),mut('Откроется Telegram, чат с автором сайта: @'+TG+'. Сообщение будет уже набрано, останется его отправить.'),err,el('div',{className:'row'},send,btn('Закрыть',()=>dlg.close())),after));
+ send.href=chat;dlg.onclose=()=>dlg.remove();document.body.append(dlg);dlg.showModal();if(matchMedia('(pointer:fine)').matches)t.focus()}
+
 /* Страница предмета: патфиз и фарма. Данные и названия — в CFG (готовит build.py), общие части — в общее.js. */
 const KEY=SUBJ[CFG.id].key,SEC=new Map(CFG.secs.map(s=>[s.id,s])),QM=new Map(CFG.exam.map(q=>[q.n,q])),RX=CFG.secs.find(s=>s.kind==='rx');
 const RM=new Map((RX?.items||[]).map(x=>[x.id,x]));
@@ -553,7 +600,7 @@ function cards(id,g='all',one){const s=SEC.get(id);if(!s)return go('');const che
   const main=el('button',{className:'btn'}),card_=(s.kind==='rx'?recipe:parts)(s,x,main,end,()=>step(1));
   page(el('div',{className:'split'},back,s.kind==='rx'?el('div',{className:'row'},info,markBtn('r'+x.id)):info),!check&&L.length>1&&el('progress',{className:'thin',max:L.length,value:i+1,'aria-label':'Сколько пройдено'}),
    s.kind!=='rx'&&el('div',{className:'meta'},s.topics&&el('span',{textContent:s.topics[x.g[0]]}),el('span',{textContent:(s.one==='вопрос'?'Вопрос ':'Задача ')+x.n}),was?tag('выучено','ok'):isBad(s,x)?tag('была ошибка','bad'):null),
-   ...card_,foot(frow(!check&&el('button',{className:'btn sq','aria-label':'Предыдущая карточка',textContent:'←',onclick:()=>step(-1)}),main,el('button',{className:'btn sq','aria-label':check?'Пропустить':'Следующая карточка',textContent:'→',onclick:()=>step(1)}))));
+   ...card_,oops(()=>({where:`${CFG.name}, ${s.title.toLowerCase()}, `+(s.kind==='rx'?`рецепт «${x.drug}»`:(s.one==='вопрос'?'вопрос ':'задача ')+x.n+(s.topics?`, тема «${s.topics[x.g[0]]}»`:x.s?.length?`, семестр ${x.s.join(' и ')}`:'')),id:id+'/'+x.id})),foot(frow(!check&&el('button',{className:'btn sq','aria-label':'Предыдущая карточка',textContent:'←',onclick:()=>step(-1)}),main,el('button',{className:'btn sq','aria-label':check?'Пропустить':'Следующая карточка',textContent:'→',onclick:()=>step(1)}))));
   wide(s.kind==='rx');document.body.classList.add('test');Object.assign(keys,{ArrowLeft:()=>check||step(-1),ArrowRight:()=>step(1),' ':()=>main.click()});scrollTo(0,0);focusTitle()};
  draw()}
 
@@ -613,7 +660,7 @@ function answerBox(h,more){const b=el('div',{className:'ans'}),A={...CFG.abbr,..
 function versions(q){const body=el('div'),seg=el('div',{className:'seg',role:'group','aria-label':'Какой ответ показать'}),draw=()=>{$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',S.full===!!j));body.replaceChildren(soft(answerBox(S.full?q.f:q.a)))};
  ['Краткий ответ','Полный ответ'].forEach((t,j)=>seg.append(el('button',{textContent:t,onclick:()=>{S.full=!!j;save();draw()}})));draw();return[seg,body]}
 function examQ(n){const q=QM.get(n);if(!q)return go('exam');const near=(x,t,l)=>el('button',{className:'btn sq','aria-label':l,textContent:t,disabled:!x,onclick:()=>go('q/'+x.n)}),a=QM.get(n-1),b=QM.get(n+1);
- page(el('div',{className:'split'},backBtn('Вопросы','exam'),markBtn('q'+n)),h1(n+'. '+q.t),...versions(q),inKon(n),foot(frow(near(a,'←','Предыдущий вопрос'),btn('Проверить себя',()=>go('recall/q'+n),'btn pri'),near(b,'→','Следующий вопрос'))));
+ page(el('div',{className:'split'},backBtn('Вопросы','exam'),markBtn('q'+n)),h1(n+'. '+q.t),...versions(q),inKon(n),oops(()=>({where:`${CFG.name}, вопрос экзамена ${n}`,what:[['Краткий ответ','краткий ответ'],['Полный ответ','полный ответ'],['Формулировка','формулировка вопроса']],pick:S.full?'Полный ответ':'Краткий ответ'})),foot(frow(near(a,'←','Предыдущий вопрос'),btn('Проверить себя',()=>go('recall/q'+n),'btn pri'),near(b,'→','Следующий вопрос'))));
  keys={ArrowLeft:()=>a&&go('q/'+a.n),ArrowRight:()=>b&&go('q/'+b.n)}}
 
 const KON=CFG.kon||[],KHOME='',kQ=n=>{const q=QM.get(+n);return q&&{u:'q'+q.n,to:'q/'+q.n,t:q.n+'. '+q.t}},kNums=q=>rng(q),KNONE=[];
@@ -650,7 +697,7 @@ function kPage(id,sec,ver){const k=KM.get(id);if(!k)return go('k');let full=ver?
  const fill=(d,go_)=>{const at_=scrollY>200&&now()?.id.slice(1);$$('button',seg).forEach((b,j)=>b.setAttribute('aria-pressed',full===!!j));
   const Q=Object.keys(k.q).map(kQ).filter(Boolean);
   body.replaceChildren(...(full?d.f:d.a).map(s=>el('section',{className:'ks',id:'s'+s.i},el('h2',{textContent:s.i+'. '+s.t,tabIndex:-1}),s.q&&el('p',{className:'kq',textContent:s.q}),answerBox(s.h,d.ab))),
-   el('section',{className:'end'},Q.length&&el('h2',{textContent:'Вопросы экзамена по этой теме'}),Q.length&&el('div',{className:'rows'},Q.map(q=>rowBtn(q.t,'',inMine(q.u)?'выучено':'',q.to))),el('div',{className:'split'},el('p',{className:'mut',textContent:'Источники: '+k.src}),readBtn(k))));
+   el('section',{className:'end'},Q.length&&el('h2',{textContent:'Вопросы экзамена по этой теме'}),Q.length&&el('div',{className:'rows'},Q.map(q=>rowBtn(q.t,'',inMine(q.u)?'выучено':'',q.to))),el('div',{className:'split'},el('p',{className:'mut',textContent:'Источники: '+k.src}),readBtn(k)),oops(()=>{const L=secs().map(e=>$('h2',e).textContent),c=now();return{where:(typeof CFG==='undefined'?'Патанатомия':CFG.name)+`, конспект «${k.t}», ${full?'полная':'краткая'} версия`,what:[...L.map(t=>[t,'раздел '+t]),['','весь конспект']],pick:c?$('h2',c).textContent:L[0]}})));
   if(go_)to(go_);else if(at_)to(at_)};
  const load=()=>{if(KT.has(id))return fill(KT.get(id),sec&&queueMicrotask(()=>to(sec)));body.replaceChildren(mut('Загружаю текст…'));toc.disabled=true;
   kLoad(k).then(d=>{if(!body.isConnected)return;toc.disabled=false;fill(d,sec);soft(body)},()=>body.replaceChildren(el('p',{className:'note',textContent:'Текст не загрузился. Проверьте интернет.'}),btn('Попробовать ещё раз',load)))};
